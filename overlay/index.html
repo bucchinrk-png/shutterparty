@@ -2828,7 +2828,7 @@
    * line held still. 手で書き換えない。
    */
   /* @generated build — この行を除いたオーバーレイの中身。手で書き換えない */
-  var BUILD = "sp-d29d61e476bd";
+  var BUILD = "sp-d2a96515107f";
   /* @end build */
 
   /**
@@ -4273,6 +4273,8 @@
       "log.stale": "OBS が読み込んだのは {b} ですが、アドレスは {a} を要求しています。キャッシュから返されました。設定ページから書き込み直してください",
       "st.ebs.dead": "連携コードが無効です",
       "log.ebs.dead": "連携コードが無効になっています。Twitch の設定パネルで作り直し、この画面に貼り直してください",
+      "log.ebs.renewed": "連携を延長しました。使っているあいだは切れません",
+      "log.ebs.renewednotkept": "連携を延長しましたが、保存できませんでした。次につなぐときにもう一度延長します",
       "log.ebs.notoken": "連携の鍵がまだ届いていません。オーバーレイが受け取るまで待ちます",
       "log.secret.locked": "保存してあるパスワードと連携の鍵を開けませんでした。消えてはいませんが、このプロファイルでは読めません。設定ページから入れ直してください",
       "log.secret.nostore": "この環境ではパスワードと連携の鍵を暗号化して保存できません。書き留めずに、URL に載ったまま使います",
@@ -4298,6 +4300,7 @@
       "log.closed.nogate": "ボタンが効くシーンをまだ決めていないので撮れません。設定ページで決めてください",
       "log.closed.unknown": "いま画面に出ているシーンが分からないので撮れません",
       "log.closed.offscene": "いまのシーンはボタンが効くシーンに入っていません",
+      "log.closed.oncapture": "いま配信に出ているのは撮影用シーンです。演出が視聴者に見えないので撮りません。いつもの配信シーンに切り替えてください",
       "log.auth": "認証しました",
       "log.noauth": "認証なしの設定です",
       "log.norender": "このシーンは撮影できませんでした。設定ページで撮影用のシーンを選び直してください",
@@ -4359,6 +4362,8 @@
       "log.stale": "OBS loaded {b} but its address asked for {a} — it came from the cache. Write the settings again from the setup page",
       "st.ebs.dead": "the pairing code is not valid",
       "log.ebs.dead": "this pairing code is no longer valid. Make a new one in the Twitch config panel and paste it here",
+      "log.ebs.renewed": "the pairing was renewed, so it won't expire while you keep using it",
+      "log.ebs.renewednotkept": "the pairing was renewed for this connection, but it couldn't be saved. It will be renewed again next time",
       "log.ebs.notoken": "the pairing key has not arrived yet. Waiting for the overlay to receive it",
       "log.secret.locked": "the saved password and pairing key could not be opened. They are not lost, but this profile can no longer read them — set them again from the setup page",
       "log.secret.nostore": "this browser cannot store the password and pairing key encrypted, so they are not written down — they stay in the URL instead",
@@ -4384,6 +4389,7 @@
       "log.closed.nogate": "not shooting: the scenes the button works in have not been chosen yet",
       "log.closed.unknown": "not shooting: the scene on air is not known yet",
       "log.closed.offscene": "not shooting: the scene on air is not one the button works in",
+      "log.closed.oncapture": "not shooting: the capture scene is live, so viewers can't see the effects. Switch to the scene you normally stream",
       "log.auth": "authenticated",
       "log.noauth": "server has authentication disabled",
       "log.norender": "that scene could not be rendered — choose another capture scene in the setup page",
@@ -4453,6 +4459,8 @@
       "log.stale": "OBS 加载的是 {b}，但地址请求的是 {a}。这是从缓存返回的。请在设置页面重新写入设置",
       "st.ebs.dead": "配对码无效",
       "log.ebs.dead": "这个配对码已经无效。请在 Twitch 设置面板重新生成，并粘贴到这里",
+      "log.ebs.renewed": "已延长配对。持续使用期间不会失效",
+      "log.ebs.renewednotkept": "已为这次连接延长配对，但没能保存。下次连接时会再次延长",
       "log.ebs.notoken": "配对密钥尚未送达。正在等待叠加层收到它",
       "log.secret.locked": "无法打开已保存的密码和配对密钥。它们没有丢失，但此配置文件已无法读取，请在设置页面重新输入",
       "log.secret.nostore": "此环境无法加密保存密码和配对密钥，因此不写入本地，改为保留在 URL 中",
@@ -4481,6 +4489,7 @@
       "log.closed.nogate": "还没有选择按钮生效的场景，所以不能拍摄。请在设置页面选择",
       "log.closed.unknown": "还不知道当前画面上的场景，所以不能拍摄",
       "log.closed.offscene": "当前场景不在按钮生效的场景中",
+      "log.closed.oncapture": "未拍摄：当前直播的是拍摄场景，观众看不到特效。请切换到平时直播用的场景",
       "log.auth": "已通过认证",
       "log.noauth": "这个服务器没有设置密码",
       "log.norender": "这个拍不了。请从场景里重新选",
@@ -4545,6 +4554,8 @@
       "log.stale": "OBS cargó {b} pero su dirección pedía {a}: vino de la caché. Vuelve a escribir la configuración desde la página de ajustes",
       "st.ebs.dead": "el código de pareo no es válido",
       "log.ebs.dead": "este código de pareo ya no es válido. Crea uno nuevo en el panel de configuración de Twitch y pégalo aquí",
+      "log.ebs.renewed": "se renovó la vinculación; no caducará mientras la sigas usando",
+      "log.ebs.renewednotkept": "se renovó la vinculación para esta conexión, pero no se pudo guardar. Se volverá a renovar la próxima vez",
       "log.ebs.notoken": "la clave de emparejamiento aún no ha llegado. Esperando a que la superposición la reciba",
       "log.secret.locked": "no se pudieron abrir la contraseña y la clave de emparejamiento guardadas. No se han perdido, pero este perfil ya no puede leerlas: vuelve a introducirlas desde la página de configuración",
       "log.secret.nostore": "este navegador no puede guardar cifrados la contraseña y la clave de emparejamiento, así que no se escriben: permanecen en la URL",
@@ -4573,6 +4584,7 @@
       "log.closed.nogate": "no se fotografía porque aún no se eligieron las escenas donde funciona el botón. Elígelas en la página de configuración",
       "log.closed.unknown": "no se fotografía porque aún no se sabe qué escena está en pantalla",
       "log.closed.offscene": "la escena actual no está entre las escenas donde funciona el botón",
+      "log.closed.oncapture": "no se fotografía: la escena de captura está en directo, así que los espectadores no ven los efectos. Cambia a la escena que usas normalmente para emitir",
       "log.auth": "autenticado",
       "log.noauth": "este servidor no tiene contraseña",
       "log.norender": "esto no se puede fotografiar. Elige una escena",
@@ -4637,6 +4649,8 @@
       "log.stale": "O OBS carregou {b}, mas o endereço pedia {a} — veio do cache. Escreva as configurações de novo pela página de configuração",
       "st.ebs.dead": "o código de pareamento não é válido",
       "log.ebs.dead": "este código de pareamento não é mais válido. Faça outro no painel de configuração da Twitch e cole aqui",
+      "log.ebs.renewed": "o pareamento foi renovado; ele não expira enquanto você continuar usando",
+      "log.ebs.renewednotkept": "o pareamento foi renovado para esta conexão, mas não pôde ser salvo. Ele será renovado de novo na próxima vez",
       "log.ebs.notoken": "a chave de pareamento ainda não chegou. Aguardando a sobreposição recebê-la",
       "log.secret.locked": "não foi possível abrir a senha e a chave de pareamento salvas. Elas não se perderam, mas este perfil não consegue mais lê-las — informe-as novamente na página de configuração",
       "log.secret.nostore": "este navegador não consegue guardar a senha e a chave de pareamento cifradas, então elas não são gravadas — permanecem na URL",
@@ -4665,6 +4679,7 @@
       "log.closed.nogate": "não fotografa porque as cenas em que o botão funciona ainda não foram escolhidas. Escolha na página de configuração",
       "log.closed.unknown": "não fotografa porque ainda não se sabe qual cena está no ar",
       "log.closed.offscene": "a cena atual não está entre as cenas em que o botão funciona",
+      "log.closed.oncapture": "sem fotografar: a cena de captura está ao vivo, então os espectadores não veem os efeitos. Troque para a cena que você normalmente transmite",
       "log.auth": "autenticado",
       "log.noauth": "este servidor não tem senha",
       "log.norender": "isto não pode ser fotografado. Escolha uma cena",
@@ -4729,6 +4744,8 @@
       "log.stale": "OBS hat {b} geladen, obwohl die Adresse {a} angefordert hat — aus dem Cache. Schreibe die Einstellungen auf der Einrichtungsseite erneut",
       "st.ebs.dead": "der Kopplungscode ist ungültig",
       "log.ebs.dead": "dieser Kopplungscode ist nicht mehr gültig. Lege im Twitch-Konfigurationsfenster einen neuen an und füge ihn hier ein",
+      "log.ebs.renewed": "die Kopplung wurde verlängert; sie läuft nicht ab, solange du sie weiter nutzt",
+      "log.ebs.renewednotkept": "die Kopplung wurde für diese Verbindung verlängert, konnte aber nicht gespeichert werden. Beim nächsten Mal wird sie erneut verlängert",
       "log.ebs.notoken": "der Kopplungsschlüssel ist noch nicht da. Warte darauf, dass das Overlay ihn erhält",
       "log.secret.locked": "das gespeicherte Passwort und der Kopplungsschlüssel ließen sich nicht öffnen. Sie sind nicht verloren, aber dieses Profil kann sie nicht mehr lesen — gib sie auf der Einrichtungsseite erneut ein",
       "log.secret.nostore": "dieser Browser kann Passwort und Kopplungsschlüssel nicht verschlüsselt speichern, also werden sie nicht abgelegt — sie bleiben in der URL",
@@ -4757,6 +4774,7 @@
       "log.closed.nogate": "es wird nicht fotografiert, weil noch keine Szenen gewählt sind, in denen der Button wirkt. Wähle sie auf der Einrichtungsseite",
       "log.closed.unknown": "es wird nicht fotografiert, weil die aktuelle Szene noch nicht bekannt ist",
       "log.closed.offscene": "die aktuelle Szene gehört nicht zu den Szenen, in denen der Button wirkt",
+      "log.closed.oncapture": "kein Foto: Die Aufnahmeszene ist live, daher sehen die Zuschauer die Effekte nicht. Wechsle zu der Szene, die du normalerweise streamst",
       "log.auth": "angemeldet",
       "log.noauth": "dieser Server hat kein Passwort",
       "log.norender": "das lässt sich nicht fotografieren. Wähle eine Szene",
@@ -4821,6 +4839,8 @@
       "log.stale": "OBS a chargé {b} alors que son adresse demandait {a} — servi depuis le cache. Réécris les réglages depuis la page de configuration",
       "st.ebs.dead": "le code d’appairage n’est pas valide",
       "log.ebs.dead": "ce code d’appairage n’est plus valide. Crée-en un nouveau dans le panneau de configuration Twitch et colle-le ici",
+      "log.ebs.renewed": "l’appairage a été renouvelé ; il n’expirera pas tant que tu continues à l’utiliser",
+      "log.ebs.renewednotkept": "l’appairage a été renouvelé pour cette connexion, mais n’a pas pu être enregistré. Il sera renouvelé à nouveau la prochaine fois",
       "log.ebs.notoken": "la clé d’appairage n’est pas encore arrivée. En attente de sa réception par l’overlay",
       "log.secret.locked": "impossible d’ouvrir le mot de passe et la clé d’appairage enregistrés. Ils ne sont pas perdus, mais ce profil ne peut plus les lire — saisis-les à nouveau depuis la page de configuration",
       "log.secret.nostore": "ce navigateur ne peut pas stocker le mot de passe et la clé d’appairage chiffrés ; ils ne sont donc pas enregistrés et restent dans l’URL",
@@ -4849,6 +4869,7 @@
       "log.closed.nogate": "pas de photo : les scènes où le bouton fonctionne n’ont pas encore été choisies. Choisis-les sur la page de configuration",
       "log.closed.unknown": "pas de photo : la scène actuellement affichée n’est pas encore connue",
       "log.closed.offscene": "la scène actuelle ne fait pas partie des scènes où le bouton fonctionne",
+      "log.closed.oncapture": "pas de photo : la scène de capture est en direct, les spectateurs ne voient donc pas les effets. Passe sur la scène que tu diffuses d'habitude",
       "log.auth": "authentifié",
       "log.noauth": "ce serveur n'a pas de mot de passe",
       "log.norender": "cela ne peut pas être photographié. Choisis une scène",
@@ -4913,6 +4934,8 @@
       "log.stale": "OBS загрузил {b}, хотя адрес запрашивал {a} — ответ пришёл из кэша. Запишите настройки заново на странице настройки",
       "st.ebs.dead": "код связи недействителен",
       "log.ebs.dead": "этот код связи больше недействителен. Создайте новый в панели настроек Twitch и вставьте его сюда",
+      "log.ebs.renewed": "связь продлена; она не истечёт, пока вы продолжаете ей пользоваться",
+      "log.ebs.renewednotkept": "связь продлена для этого подключения, но её не удалось сохранить. В следующий раз она будет продлена снова",
       "log.ebs.notoken": "ключ связи ещё не получен. Ожидание, пока его получит оверлей",
       "log.secret.locked": "не удалось открыть сохранённые пароль и ключ связи. Они не потеряны, но этот профиль больше не может их прочитать — введите их заново на странице настройки",
       "log.secret.nostore": "этот браузер не может хранить пароль и ключ связи в зашифрованном виде, поэтому они не записываются и остаются в URL",
@@ -4941,6 +4964,7 @@
       "log.closed.nogate": "съёмка невозможна: сцены, где работает кнопка, ещё не выбраны. Выберите их на странице настроек",
       "log.closed.unknown": "съёмка невозможна: текущая сцена ещё неизвестна",
       "log.closed.offscene": "текущая сцена не входит в список сцен, где работает кнопка",
+      "log.closed.oncapture": "съёмка не идёт: в эфире сцена для съёмки, поэтому зрители не видят эффекты. Переключитесь на сцену, которую вы обычно транслируете",
       "log.auth": "авторизовано",
       "log.noauth": "на этом сервере нет пароля",
       "log.norender": "это снять нельзя. Выберите сцену",
@@ -5005,6 +5029,8 @@
       "log.stale": "OBS가 불러온 것은 {b}이지만 주소가 요청한 것은 {a}입니다. 캐시에서 응답했습니다. 설정 페이지에서 설정을 다시 쓰세요",
       "st.ebs.dead": "연동 코드가 유효하지 않습니다",
       "log.ebs.dead": "이 연동 코드는 더 이상 유효하지 않습니다. Twitch 설정 패널에서 새로 만들고 여기에 다시 붙여 넣어 주세요",
+      "log.ebs.renewed": "연동을 연장했습니다. 계속 사용하는 동안에는 만료되지 않습니다",
+      "log.ebs.renewednotkept": "이번 연결에 맞춰 연동을 연장했지만 저장하지 못했습니다. 다음 연결 때 다시 연장합니다",
       "log.ebs.notoken": "연동 키가 아직 도착하지 않았습니다. 오버레이가 받을 때까지 기다립니다",
       "log.secret.locked": "저장된 비밀번호와 연동 키를 열 수 없었습니다. 사라진 것은 아니지만 이 프로필에서는 읽을 수 없습니다. 설정 페이지에서 다시 입력해 주세요",
       "log.secret.nostore": "이 환경에서는 비밀번호와 연동 키를 암호화해 저장할 수 없어 기록하지 않고 URL에 남겨 둡니다",
@@ -5033,6 +5059,7 @@
       "log.closed.nogate": "버튼이 작동할 장면을 아직 고르지 않아 촬영할 수 없습니다. 설정 페이지에서 골라 주세요",
       "log.closed.unknown": "현재 화면에 나온 장면을 아직 알 수 없어 촬영할 수 없습니다",
       "log.closed.offscene": "현재 장면은 버튼이 작동하는 장면에 포함되어 있지 않습니다",
+      "log.closed.oncapture": "촬영하지 않음: 지금 방송 중인 것은 촬영용 장면이라 시청자에게 효과가 보이지 않습니다. 평소 방송하는 장면으로 전환해 주세요",
       "log.auth": "인증했습니다",
       "log.noauth": "이 서버에는 비밀번호가 없습니다",
       "log.norender": "이것은 촬영할 수 없습니다. 장면에서 다시 골라 주세요",
@@ -5097,6 +5124,8 @@
       "log.stale": "OBS ha caricato {b} ma il suo indirizzo chiedeva {a} — è arrivato dalla cache. Riscrivi le impostazioni dalla pagina di configurazione",
       "st.ebs.dead": "il codice di abbinamento non è valido",
       "log.ebs.dead": "questo codice di abbinamento non è più valido. Creane uno nuovo nel pannello di configurazione Twitch e incollalo qui",
+      "log.ebs.renewed": "l’abbinamento è stato rinnovato; non scadrà finché continui a usarlo",
+      "log.ebs.renewednotkept": "l’abbinamento è stato rinnovato per questa connessione, ma non è stato possibile salvarlo. Verrà rinnovato di nuovo la prossima volta",
       "log.ebs.notoken": "la chiave di abbinamento non è ancora arrivata. In attesa che l’overlay la riceva",
       "log.secret.locked": "non è stato possibile aprire la password e la chiave di abbinamento salvate. Non sono perse, ma questo profilo non riesce più a leggerle: reinseriscile dalla pagina di configurazione",
       "log.secret.nostore": "questo browser non può salvare cifrate la password e la chiave di abbinamento, quindi non vengono scritte: restano nell’URL",
@@ -5125,6 +5154,7 @@
       "log.closed.nogate": "niente scatto: le scene in cui il pulsante funziona non sono ancora state scelte. Sceglile nella pagina di configurazione",
       "log.closed.unknown": "niente scatto: la scena attualmente in onda non è ancora nota",
       "log.closed.offscene": "la scena attuale non è tra quelle in cui il pulsante funziona",
+      "log.closed.oncapture": "nessuna foto: la scena di cattura è in diretta, quindi gli spettatori non vedono gli effetti. Passa alla scena che trasmetti di solito",
       "log.auth": "autenticato",
       "log.noauth": "questo server non ha password",
       "log.norender": "questo non si può fotografare. Scegli una scena",
@@ -5189,6 +5219,8 @@
       "log.stale": "OBS wczytał {b}, choć adres prosił o {a} — odpowiedź przyszła z pamięci podręcznej. Zapisz ustawienia ponownie na stronie konfiguracji",
       "st.ebs.dead": "kod parowania jest nieważny",
       "log.ebs.dead": "ten kod parowania nie jest już ważny. Utwórz nowy w panelu konfiguracji Twitcha i wklej go tutaj",
+      "log.ebs.renewed": "parowanie zostało przedłużone; nie wygaśnie, dopóki z niego korzystasz",
+      "log.ebs.renewednotkept": "parowanie zostało przedłużone dla tego połączenia, ale nie udało się go zapisać. Następnym razem zostanie przedłużone ponownie",
       "log.ebs.notoken": "klucz parowania jeszcze nie dotarł. Czekam, aż overlay go otrzyma",
       "log.secret.locked": "nie udało się otworzyć zapisanego hasła i klucza parowania. Nie zginęły, ale ten profil nie może ich już odczytać — wprowadź je ponownie na stronie konfiguracji",
       "log.secret.nostore": "ta przeglądarka nie potrafi zapisać hasła i klucza parowania w postaci zaszyfrowanej, więc nie są zapisywane — zostają w adresie URL",
@@ -5217,6 +5249,7 @@
       "log.closed.nogate": "zdjęcie niemożliwe: nie wybrano jeszcze scen, w których działa przycisk. Wybierz je na stronie konfiguracji",
       "log.closed.unknown": "zdjęcie niemożliwe: bieżąca scena nie jest jeszcze znana",
       "log.closed.offscene": "bieżąca scena nie należy do scen, w których działa przycisk",
+      "log.closed.oncapture": "brak zdjęć: na żywo jest scena do zdjęć, więc widzowie nie widzą efektów. Przełącz na scenę, którą zwykle streamujesz",
       "log.auth": "uwierzytelniono",
       "log.noauth": "ten serwer nie ma hasła",
       "log.norender": "tego nie da się sfotografować. Wybierz scenę",
@@ -5281,6 +5314,8 @@
       "log.stale": "OBS {b} yükledi ama adresi {a} istiyordu — önbellekten geldi. Ayarları kurulum sayfasından yeniden yazın",
       "st.ebs.dead": "eşleştirme kodu geçerli değil",
       "log.ebs.dead": "bu eşleştirme kodu artık geçerli değil. Twitch yapılandırma panelinde yenisini oluşturup buraya yapıştırın",
+      "log.ebs.renewed": "eşleştirme yenilendi; kullanmaya devam ettiğiniz sürece süresi dolmaz",
+      "log.ebs.renewednotkept": "eşleştirme bu bağlantı için yenilendi ama kaydedilemedi. Bir dahaki sefere yeniden yenilenecek",
       "log.ebs.notoken": "eşleştirme anahtarı henüz gelmedi. Yer paylaşımının onu almasını bekliyorum",
       "log.secret.locked": "kayıtlı parola ve eşleştirme anahtarı açılamadı. Kaybolmadılar, ama bu profil artık onları okuyamıyor — kurulum sayfasından yeniden girin",
       "log.secret.nostore": "bu tarayıcı parolayı ve eşleştirme anahtarını şifreli saklayamıyor, bu yüzden yazılmıyorlar — URL’de kalıyorlar",
@@ -5309,6 +5344,7 @@
       "log.closed.nogate": "çekim yok: düğmenin çalışacağı sahneler henüz seçilmedi. Kurulum sayfasında seçin",
       "log.closed.unknown": "çekim yok: ekrandaki sahne henüz bilinmiyor",
       "log.closed.offscene": "geçerli sahne, düğmenin çalıştığı sahnelerden biri değil",
+      "log.closed.oncapture": "çekim yok: yayında çekim sahnesi var, bu yüzden izleyiciler efektleri göremiyor. Normalde yayınladığın sahneye geç",
       "log.auth": "kimlik doğrulandı",
       "log.noauth": "bu sunucuda parola yok",
       "log.norender": "bu fotoğraflanamaz. Sahnelerden yeniden seçin",
@@ -6251,6 +6287,7 @@
       ackOut({ v: 1, kid: String(box.kid || ""), nonce: String(box.nonce || ""), epoch: last, ok: false, at: Date.now() });
     }
     if (!sealShapeOk(box) || !rec || !rec.priv || box.kid !== rec.kid) { cannot(); return; }
+    var heldToken = ebsNewerToken(cfg.ebsToken, storedSecret("ebsToken"));
     return sealOpen(rec.priv, box).then(function (got) {
       if (sealTaken(rec) && (box.epoch < rec.epoch || (box.epoch === rec.epoch && box.nonce !== rec.nonce))) {
         // Opened, and older than what was taken: not used. The receipt
@@ -6266,6 +6303,11 @@
       // that never hears one offers to resend the password as text.
       var again = sealTaken(rec) && box.epoch === rec.epoch && box.nonce === rec.nonce;
       SECRETS.forEach(function (k) { if (got[k]) cfg[k] = got[k]; });
+      // Except a pairing token older than the one this overlay renewed since
+      // (94a-the-socket.js ebsTokenToUse): a reload opens the same envelope
+      // again, and taking its token would trade the renewed one back down every
+      // time. A new pairing is always made now, so it is the newer one and wins.
+      if (got.ebsToken && heldToken) cfg.ebsToken = ebsNewerToken(got.ebsToken, heldToken);
       return saveSecrets().then(function (kept) {
         if (!kept) return;
         if (again) {
@@ -7401,6 +7443,15 @@
     return String(cfg.scenes || "").split("\n").filter(function (n) { return n; });
   }
 
+  /* The scenes this page photographs: the capture scene and the special
+   * scenes in use. One of them on air means the overlay is not — the setup
+   * page never puts it inside a scene it photographs — so the flash, the
+   * photographs and the bar would all happen where nobody can see them
+   * (docs/capture-on-air-plan.md §1). */
+  function photographedScenes() {
+    return [String(cfg.src || ""), tierScene("B"), tierScene("C")].filter(function (n) { return n; });
+  }
+
   /**
    * True when a press may be honoured right now.
    *
@@ -7518,6 +7569,20 @@
     // the same thing.
     if (!s.gateSet) return { open: false, why: "nogate" };
 
+    // A scene this page photographs, on air itself. Before "every scene" on
+    // purpose: every scene plus the capture scene on air is the likeliest way
+    // to get here. Nested inside a broadcast scene is not this — then the
+    // broadcast scene is what is on air (docs/capture-on-air-plan.md §1.1).
+    if (s.programScene && (s.photographed || []).indexOf(s.programScene) !== -1) {
+      return { open: false, why: "oncapture" };
+    }
+
+    // Not known yet which scene is on air, and there is a scene this page
+    // photographs: it might be that one. Shut until the answer comes, even for
+    // "every scene" — the wait is the first answer after connecting, and a
+    // purchase made in it goes to the bar (本人 2026-12-13,
+    // docs/capture-on-air-plan.md §1.1).
+    if (!s.programScene && (s.photographed || []).length) return { open: false, why: "unknown" };
     if (!s.scenes.length) return { open: true, why: "" };   // decided: all allowed
     if (!s.programScene) return { open: false, why: "unknown" };
     var ok = s.scenes.indexOf(s.programScene) !== -1;
@@ -7533,6 +7598,7 @@
       gateSet: String(cfg.gateSet || "") === "1",
       scenes: allowedScenes(),
       programScene: programScene,
+      photographed: photographedScenes(),
     });
     noteClosed(v.why);
     return v.open;
@@ -13880,6 +13946,74 @@
       }, function () { return null; });
     }, function () { return null; });
   }
+
+  /* ================= renewing the pairing token =================
+
+     A pairing token opens /stream for ninety days from when it was made, and
+     using it does not make it live longer. So once it is past thirty days, the
+     page trades it for a fresh one of the same kind before it connects
+     (docs/token-renew-plan.md). Every OBS start and every reload is a chance,
+     so a broadcaster who keeps streaming is never cut on day ninety — and
+     pairing again is the step where people give up.
+
+     The old token stays good: the EBS kills nothing when it renews. So two
+     overlays renewing at once, or a page that keeps the older one, still work.
+
+     The EBS takes a token for renewal for longer than /stream does, so one
+     back from a long break renews instead of being cut. A token the
+     broadcaster revoked is refused either way. */
+  var EBS_RENEW_AFTER_MS = 30 * 24 * 60 * 60 * 1000;
+  /* What the EBS takes for renewal (lib.js RENEW_MAX_AGE_MS): past it, only
+   * pairing again helps, and the setup page says so in those words. */
+  var EBS_RENEW_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000;
+
+  /** When a pairing token was made, in ms; 0 for anything not shaped like one. */
+  function ebsTokenIssuedMs(token) {
+    var p = String(token || "").split(".");
+    if (p.length !== 3 || !/^v[0-9]{1,3}$/.test(p[0]) || !/^[0-9a-z]{1,12}$/.test(p[1])) return 0;
+    var ms = parseInt(p[1], 36) * 1000;
+    return isFinite(ms) && ms > 0 ? ms : 0;
+  }
+
+  /** The later-made of two tokens; the first when neither is later. */
+  function ebsNewerToken(a, b) {
+    return ebsTokenIssuedMs(b) > ebsTokenIssuedMs(a) ? b : (a || b || "");
+  }
+
+  /** Whether a token is old enough to be traded in. */
+  function ebsTokenWantsRenewal(token, now) {
+    var at = ebsTokenIssuedMs(token);
+    return at > 0 && (now || Date.now()) - at > EBS_RENEW_AFTER_MS;
+  }
+
+  /**
+   * A fresh token for this one, when it is old enough to want one.
+   *
+   * Answers through a promise that never rejects: the fresh token, or "" when
+   * none was needed or none came back (an EBS from before renewal answers 404,
+   * a revoked token 401, and the network may say nothing). The caller goes on
+   * with the token it had either way; whether that still opens anything is
+   * the ticket's question, not this one's.
+   */
+  function ebsRenewedToken(ebs, ch, token) {
+    if (!ebsTokenWantsRenewal(token)) return Promise.resolve("");
+    var base = String(ebs || "").trim().replace(/\/+$/, "");
+    if (!base || !ch) return Promise.resolve("");
+    var http = base.indexOf("http://") === 0 ? base : "https://" + base.replace(/^https?:\/\//, "");
+    var asked;
+    try { asked = fetch(http + "/overlay/renew?ch=" + encodeURIComponent(ch), { method: "POST", body: String(token) }); }
+    catch (e) { return Promise.resolve(""); }
+    return asked.then(function (res) {
+      if (!res.ok) return "";
+      return res.json().then(function (b) {
+        var fresh = b && typeof b.token === "string" ? b.token : "";
+        if (!b || b.ch !== ch || !/^v[0-9]{1,3}\.[0-9a-z]{1,12}\.[A-Za-z0-9_-]{20,100}$/.test(fresh)) return "";
+        // Never trade down: an answer older than what was sent is not taken.
+        return ebsTokenIssuedMs(fresh) > ebsTokenIssuedMs(token) ? fresh : "";
+      }, function () { return ""; });
+    }, function () { return ""; });
+  }
+
   /* ================= EBS link =================
 
      The extension button reaches the overlay through the EBS. Only the press
@@ -14027,7 +14161,32 @@
    * leave the bar holding that emptiness until something reloaded it.
    */
   function ebsTokenNow() {
-    return cfg.ebsToken || storedSecret("ebsToken");
+    // The later-made of the two: the store may hold one renewed by another
+    // overlay in this profile since this page loaded (docs/token-renew-plan.md).
+    return ebsNewerToken(cfg.ebsToken, storedSecret("ebsToken"));
+  }
+
+  /**
+   * The token to connect with, renewed first when it is past thirty days
+   * (shared: ebsRenewedToken). A renewed one is kept, so the next start has it
+   * too; the bar keeps nothing and only uses it for this connection. Kept under
+   * the same lock sealIn() takes, and only when it is newer than what is there
+   * by then — another overlay in this profile, or an envelope from the setup
+   * page, may have moved it while the EBS was being asked.
+   */
+  function ebsTokenToUse() {
+    var token = ebsTokenNow();
+    return ebsRenewedToken(cfg.ebs, cfg.ch, token).then(function (fresh) {
+      if (!fresh) return token;
+      if (DEMO || BAR_ONLY) return fresh;
+      return sealSerial(function () {
+        if (ebsNewerToken(cfg.ebsToken, fresh) !== fresh) return;
+        cfg.ebsToken = fresh;
+        return saveSecrets().then(function (kept) {
+          log(t(kept ? "log.ebs.renewed" : "log.ebs.renewednotkept"), kept ? "ok" : "warn");
+        });
+      }).then(function () { return fresh; }, function () { return fresh; });
+    });
   }
 
   /* Which connection attempt is the current one. The address is asked for
@@ -14098,7 +14257,10 @@
     ebsSetState("connecting");
     log(t("log.ebs.connecting", { u: cfg.ebs }));
     var mine = ebsAttempt;
-    ebsSocketAddress(cfg.ebs, cfg.ch, ebsTokenNow()).then(function (a) {
+    ebsTokenToUse().then(function (token) {
+      if (mine !== ebsAttempt || ebsManualClose) return null;
+      return ebsSocketAddress(cfg.ebs, cfg.ch, token);
+    }).then(function (a) {
       if (mine !== ebsAttempt || ebsManualClose) return;
       // Turned away, or no answer: what the closed socket would have led to.
       if (!a || a.cut) { ebsClosedBecause(a); return; }
@@ -14311,7 +14473,11 @@
         // button instead of folding four causes into one sentence
         // (docs/events-plan.md 段1). After open on purpose: sceneOpen() is
         // what brings it up to date, and a literal is evaluated in order.
-        closedWhy: BAR_ONLY ? "" : (closedWhy || ""),
+        // "oncapture" travels as "offscene": the EBS knows four reasons and
+        // folds any other into "OBS is gone", and to a viewer it IS the scene
+        // on air that cannot be photographed. Only the overlay's own log
+        // names it (docs/capture-on-air-plan.md §1.2).
+        closedWhy: BAR_ONLY ? "" : (closedWhy === "oncapture" ? "offscene" : (closedWhy || "")),
         // Which release is drawing, and whether it is the one the address
         // asked for. Facts about this machine like the rest — the EBS records
         // them and decides nothing on them.
