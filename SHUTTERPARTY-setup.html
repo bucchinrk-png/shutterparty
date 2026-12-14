@@ -320,10 +320,34 @@
   #paneTw { max-width: 760px; }
   .twHead { padding: 4px 0 18px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
   .twHead h2 { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .twLock { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
-    padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--dim); }
-  .twLock svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   .twBar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .twBar .twOpen.link { padding: 0; background: none; color: var(--dim); font-weight: 400; font-size: 13px;
+    text-decoration: underline; text-underline-offset: 3px; }
+  .twBar .twOpen.link svg { display: none; }
+  .twSay { margin: 0; font-size: 13px; }
+  .twSay.ok { color: var(--ok); }
+  .twSay.warn { padding: 7px 10px; border: 1px solid rgba(217, 160, 62, .6); border-radius: 6px; color: var(--warn); }
+  .twSay.bad { padding: 7px 10px; border: 1px solid rgba(var(--acc-rgb), .6); border-radius: 6px; color: rgb(var(--acc-rgb)); }
+  #twLoginSlot:empty { display: none; }
+  .twSeg button { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink); cursor: pointer; }
+  .twSeg button.on { background: rgb(var(--acc-rgb)); border-color: transparent; color: #fff; }
+  .twSeg button:not(.on):hover { border-color: rgba(var(--acc-rgb), .7); }
+  button.twChk { font: inherit; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; }
+  .twIn { height: 32px; min-width: 96px; max-width: 190px; padding: 0 10px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg2); color: var(--ink); font: inherit; font-size: 15px; font-weight: 700; }
+  .twErr { grid-column: 2; font-size: 12px; color: rgb(var(--acc-rgb)); }
+  .twFld.chg .twLab::after { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: rgb(var(--acc-rgb)); margin-left: 8px; vertical-align: 2px; }
+  .twFld.chg .twIn, .twFld.chg .twSeg button.on, .twRow.chg .twSeg button.on, .twRow.chg .twStrip { box-shadow: 0 0 0 2px rgba(var(--acc-rgb), .45); }
+  .twSave { position: sticky; bottom: 0; margin-top: 8px; padding: 12px 0; display: flex; align-items: center; gap: 12px;
+    background: var(--bg); border-top: 1px solid var(--line); }
+  .twSave[hidden] { display: none; }
+  /* A little wider than the column: the amount strips' outlines reach past its edge. */
+  .twSave { flex-wrap: wrap; margin-inline: -8px; padding-inline: 8px; z-index: 2; }
+  .twSaveLogin { flex: 0 0 100%; }
+  .twSaveLogin:has(#twEditWhy[hidden]):has(#twLoginSlot:empty) { display: none; }
+  .twSaveN { font-size: 13px; color: var(--dim); margin-right: auto; }
   .twOpen { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 7px;
     background: #9146ff; color: #fff; font-weight: 700; font-size: 14px; text-decoration: none; }
   .twOpen:hover { filter: brightness(1.1); }
@@ -1389,7 +1413,7 @@
            body is built by the script, from the EBS's answer. -->
       <section class="tabpane" id="paneTw" role="tabpanel" aria-labelledby="tabTw" hidden>
         <div class="twHead">
-          <h2><span id="sTw"></span> <span class="twLock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="twLockWord"></span></span></h2>
+          <h2><span id="sTw"></span></h2>
           <p class="note" id="nTw"></p>
           <div class="twBar">
             <a class="twOpen" id="twOpen" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg><span id="twOpenWord"></span></a>
@@ -1398,8 +1422,16 @@
           </div>
           <p class="note" id="twOpenHint" hidden></p>
           <p class="twWhy" id="twWhy" role="status" hidden></p>
+          <p class="twSay" id="twSay" role="status" hidden></p>
         </div>
         <div id="twBody"></div>
+        <div class="twSave" id="twSave" hidden>
+          <!-- The login for saving comes here, beside the button that started it. -->
+          <div class="twSaveLogin"><p class="note" id="twEditWhy" hidden></p><div id="twLoginSlot"></div></div>
+          <span class="twSaveN" id="twSaveN"></span>
+          <button class="mini" type="button" id="twCancel"></button>
+          <button type="button" id="twSaveGo"></button>
+        </div>
       </section>
 
       <section class="tabpane" id="paneConn" role="tabpanel" aria-labelledby="tabConn" hidden>
@@ -1980,27 +2012,38 @@
       "log.ebs.renewed": "連携を延長しました。使っているあいだは切れません",
       "log.ebs.expired": "長いあいだ使われていなかったため、連携の期限が切れました。もう一度連携してください。連携し直せば、OBS のオーバーレイも戻ります",
       "nav.tw": "Twitch 側の設定",
-      "tw.lock": "このページでは変えられません",
-      "tw.note": "ここにあるのは Twitch の Config パネルで決める設定です。変えるときは Twitch で開いてください。",
+      "tw.note": "これは Twitch の Config パネルで決める設定です。Twitch の拡張機能の設定で変更することもできます。",
       "tw.open": "Twitch で開く",
       "tw.openHint": "拡張機能のページが開いたら「設定」を押してください。",
-      "tw.again": "読み直す",
-      "tw.reading": "読んでいます…",
-      "tw.readAt": "{t} に読みました",
-      "tw.unpaired": "連携すると、いまの値がここに出ます。",
-      "tw.old": "サーバーが古いので、いまの値は読めません。",
-      "tw.cut": "連携が切れているので、いまの値は読めません。「接続」で連携し直してください。",
-      "tw.fail": "いまの値を読めませんでした。少しあとで「読み直す」を押してください。",
-      "tw.minAll": "全部の額が出ています",
-      "tw.cd.ready": "カウントダウンができます",
-      "tw.cd.none": "カウントダウンをする額はありません",
-      "tw.irlCd": "この OBS から配信しているあいだは、Bits の撮影はすべてカウントダウンをします（「接続」の「この OBS で配信するとき」の設定）。",
-      "tw.chatAs": "あなたの名前で出ます",
+      "tw.again": "更新する",
+      "tw.reading": "読み込んでいます…",
+      "tw.readAt": "{t} 時点",
+      "tw.unpaired": "連携すると現在の値が表示されます。",
+      "tw.cut": "連携が切れているので、現在の値が読み込めません。「接続」を押して連携し直してください。",
+      "tw.fail": "現在の値を読み込めませんでした。時間をおいてから「更新する」を押してください。",
+      "tw.minAll": "全ての額のボタンがアクティブです。",
+      "tw.cd.ready": "カウントダウンが有効です",
+      "tw.cd.none": "カウントダウンを設定しているボタンはありません",
+      "tw.irlCd": "この PC の OBS から配信しているあいだは、Bits の撮影はすべてカウントダウンをします（「接続」の「この OBS で配信するとき」の設定）。",
+      "tw.chatAs": "あなたのアカウントで通知を送ります。",
       "tw.rail.goal": "ゴール {n} pt",
-      "tw.rail.paused": "シャッターを止めています",
-      "log.tw.old": "サーバーが古いので、Twitch 側の設定を読めません",
-      "log.tw.cut": "連携が切れているので、Twitch 側の設定を読めません。連携し直してください",
-      "log.tw.fail": "Twitch 側の設定を読めませんでした。少しあとでもう一度試してください",
+      "tw.rail.paused": "撮影を止めています",
+      "log.tw.cut": "連携が切れているため、Twitch 側の設定を読めません。連携し直してください",
+      "log.tw.fail": "Twitch 側の設定を読めませんでした。時間をおいてからもう一度試してください",
+      "tw.edit.why": "保存する前に、ユーザーを Twitch で確認します。チャットへの書き込みなどの権限は要求しません。",
+      "tw.edit.wait": "開いた Twitch のページで「許可」を押してください。ページが開かないときは、下のリンクを開いてください。",
+      "tw.edit.unlocking": "確認中…",
+      "tw.edit.other": "連携したチャンネルのアカウントで許可してください。ほかのアカウントでは変更できません。",
+      "tw.edit.ebsDown": "ログインを確かめられませんでした。もう一度「変更する」を押してください。",
+      "tw.edit.n": "保存していない変更: {n} 件",
+      "tw.edit.save": "保存する",
+      "tw.edit.saveAgain": "認証して保存する",
+      "tw.edit.saving": "保存しています…",
+      "tw.edit.cancel": "変更を元に戻す",
+      "tw.edit.changed": "Twitch 側で設定が変更されたため、保存していません。「更新する」を押してから、もう一度保存してください。ここで変更した値は維持されます。",
+      "tw.edit.again": "Twitch での確認の有効期限が切れました。「認証して保存する」を押すと、もう一度確認してから保存します。",
+      "tw.edit.fail": "保存できませんでした。少し待ってから、もう一度保存してください。急ぐときは「Twitch で開く」から変更できます。",
+      "log.tw.saved": "Twitch 側の設定を保存しました",
       "s.look": "演出を決める",
       "n.look": "配信画面に出る見た目です。あとから変えて、もう一度「OBS に反映」を押せば差し替わります。",
       "vol": "音", "vol.none": "なし",
@@ -2455,27 +2498,38 @@
       "log.ebs.renewed": "the pairing was renewed, so it won't expire while you keep using it",
       "log.ebs.expired": "the pairing expired because it wasn't used for a long time. Please pair again. The overlay in OBS will work again once you do",
       "nav.tw": "Twitch settings",
-      "tw.lock": "Can't be changed here",
-      "tw.note": "These are the settings you choose in the Config panel on Twitch. To change them, open it on Twitch.",
+      "tw.note": "These are the settings you choose in the Config panel on Twitch. You can also change them in the extension's settings on Twitch.",
       "tw.open": "Open on Twitch",
       "tw.openHint": "When the extension page opens, click \"Configure\".",
-      "tw.again": "Read again",
-      "tw.reading": "Reading…",
-      "tw.readAt": "Read at {t}",
+      "tw.again": "Refresh",
+      "tw.reading": "Loading…",
+      "tw.readAt": "As of {t}",
       "tw.unpaired": "Once you pair, the current values will appear here.",
-      "tw.old": "The server is out of date, so the current values can't be read.",
-      "tw.cut": "The pairing no longer works, so the current values can't be read. Please pair again in \"Connections\".",
-      "tw.fail": "We couldn't read the current values. Please click \"Read again\" in a moment.",
-      "tw.minAll": "Every amount is shown",
-      "tw.cd.ready": "The countdown is available",
-      "tw.cd.none": "No amount has the countdown turned on",
-      "tw.irlCd": "While you're streaming from this OBS, every photo taken with Bits gets a countdown. (This is set under \"When streaming from this OBS\" in \"Connections\".)",
-      "tw.chatAs": "Notices are posted under your name",
+      "tw.cut": "The pairing no longer works, so the current values can't be loaded. Please click \"Connections\" and pair again.",
+      "tw.fail": "We couldn't load the current values. Please wait a moment, then click \"Refresh\".",
+      "tw.minAll": "All amount buttons are active",
+      "tw.cd.ready": "The countdown is on",
+      "tw.cd.none": "No buttons have the countdown set",
+      "tw.irlCd": "While you're streaming from OBS on this PC, every photo taken with Bits gets a countdown. (This is set under \"When streaming from this OBS\" in \"Connections\".)",
+      "tw.chatAs": "Notifications are sent from your account",
       "tw.rail.goal": "Goal {n} pt",
-      "tw.rail.paused": "Shutter stopped",
-      "log.tw.old": "the server is out of date, so the Twitch settings can't be read",
+      "tw.rail.paused": "Photo shooting is paused",
       "log.tw.cut": "the pairing no longer works, so the Twitch settings can't be read. Please pair again",
       "log.tw.fail": "we couldn't read the Twitch settings. Please try again in a moment",
+      "tw.edit.why": "Before saving, we'll verify your account on Twitch. We won't ask for any permissions, such as posting in chat.",
+      "tw.edit.wait": "Please click \"Authorize\" on the Twitch page that opened. If the page didn't open, please open the link below.",
+      "tw.edit.unlocking": "Checking…",
+      "tw.edit.other": "Please authorize with the paired channel's account. Other accounts can't change these settings.",
+      "tw.edit.ebsDown": "We couldn't verify your login. Please click \"Change\" again.",
+      "tw.edit.n": "Unsaved changes: {n}",
+      "tw.edit.save": "Save",
+      "tw.edit.saveAgain": "Verify and save",
+      "tw.edit.saving": "Saving…",
+      "tw.edit.cancel": "Discard changes",
+      "tw.edit.changed": "The settings were changed on Twitch, so nothing was saved. Click \"Refresh\", then save again. Your changes on this page are kept.",
+      "tw.edit.again": "Your Twitch verification has expired. Click \"Verify and save\" to verify again and save.",
+      "tw.edit.fail": "We couldn't save your changes. Please wait a moment and try again. If it's urgent, you can make the changes with \"Open on Twitch\".",
+      "log.tw.saved": "saved the Twitch settings",
       "s.look": "Visual settings",
       "n.look": "How it appears on the broadcast. When modifying it, press \"Apply to OBS\" to reflect the changes.",
       "vol": "Sound", "vol.none": "Off",
@@ -2930,27 +2984,38 @@
       "log.ebs.renewed": "se renovó la vinculación; no caducará mientras la sigas usando",
       "log.ebs.expired": "la vinculación caducó porque no se usó durante mucho tiempo. Vincula de nuevo; la superposición en OBS volverá a funcionar cuando lo hagas",
       "nav.tw": "Ajustes de Twitch",
-      "tw.lock": "No se puede cambiar aquí",
-      "tw.note": "Estos son los ajustes que eliges en Configurar de SHUTTERPARTY en Twitch. Para cambiarlos, ábrelo en Twitch.",
+      "tw.note": "Estos son los ajustes que eliges en Configurar de SHUTTERPARTY en Twitch. También puedes cambiarlos en los ajustes de la extensión en Twitch.",
       "tw.open": "Abrir en Twitch",
       "tw.openHint": "Cuando se abra la página de la extensión, pulsa \"Configurar\".",
-      "tw.again": "Volver a leer",
-      "tw.reading": "Leyendo…",
-      "tw.readAt": "Leído a las {t}",
+      "tw.again": "Actualizar",
+      "tw.reading": "Cargando…",
+      "tw.readAt": "A las {t}",
       "tw.unpaired": "Cuando vincules, los valores actuales aparecerán aquí.",
-      "tw.old": "El servidor está desactualizado, así que no se pueden leer los valores actuales.",
       "tw.cut": "La vinculación ya no funciona, así que no se pueden leer los valores actuales. Vincula de nuevo en \"Conexiones\".",
-      "tw.fail": "No se pudieron leer los valores actuales. Pulsa \"Volver a leer\" en un momento.",
-      "tw.minAll": "Se muestran todos los importes",
-      "tw.cd.ready": "La cuenta atrás está disponible",
-      "tw.cd.none": "Ningún importe tiene la cuenta atrás activada",
-      "tw.irlCd": "Mientras transmites desde este OBS, todas las fotos con Bits llevan cuenta atrás. (Se ajusta en \"Al transmitir desde este OBS\", en \"Conexiones\".)",
-      "tw.chatAs": "Los avisos salen con tu nombre",
+      "tw.fail": "No se pudieron cargar los valores actuales. Espera un momento y pulsa \"Actualizar\".",
+      "tw.minAll": "Todos los botones de importe están activos",
+      "tw.cd.ready": "La cuenta atrás está activada",
+      "tw.cd.none": "Ningún botón tiene la cuenta atrás configurada",
+      "tw.irlCd": "Mientras transmites desde el OBS de este PC, todas las fotos con Bits llevan cuenta atrás. (Se ajusta en \"Al transmitir desde este OBS\", en \"Conexiones\".)",
+      "tw.chatAs": "Los avisos se envían desde tu cuenta",
       "tw.rail.goal": "Meta {n} pt",
-      "tw.rail.paused": "Obturador detenido",
-      "log.tw.old": "el servidor está desactualizado; no se pueden leer los ajustes de Twitch",
+      "tw.rail.paused": "Las fotos están en pausa",
       "log.tw.cut": "la vinculación ya no funciona; no se pueden leer los ajustes de Twitch. Vincula de nuevo",
       "log.tw.fail": "no se pudieron leer los ajustes de Twitch. Inténtalo de nuevo en un momento",
+      "tw.edit.why": "Antes de guardar, verificaremos tu cuenta en Twitch. No pedimos permisos como escribir en el chat.",
+      "tw.edit.wait": "Haz clic en \"Autorizar\" en la página de Twitch que se abrió. Si la página no se abrió, abre el enlace de abajo.",
+      "tw.edit.unlocking": "Comprobando…",
+      "tw.edit.other": "Autoriza con la cuenta del canal vinculado. Otras cuentas no pueden cambiar estos ajustes.",
+      "tw.edit.ebsDown": "No pudimos verificar tu inicio de sesión. Haz clic en \"Cambiar\" otra vez.",
+      "tw.edit.n": "Cambios sin guardar: {n}",
+      "tw.edit.save": "Guardar",
+      "tw.edit.saveAgain": "Verificar y guardar",
+      "tw.edit.saving": "Guardando…",
+      "tw.edit.cancel": "Descartar cambios",
+      "tw.edit.changed": "Los ajustes se cambiaron en Twitch, así que no se guardó nada. Haz clic en \"Actualizar\" y vuelve a guardar. Tus cambios en esta página se mantienen.",
+      "tw.edit.again": "La verificación de Twitch ha caducado. Haz clic en \"Verificar y guardar\" para verificar de nuevo y guardar.",
+      "tw.edit.fail": "No se pudieron guardar los cambios. Espera un momento y vuelve a intentarlo. Si tienes prisa, puedes cambiarlos con \"Abrir en Twitch\".",
+      "log.tw.saved": "se guardaron los ajustes de Twitch",
       "s.look": "Ajustes visuales",
       "n.look": "Cómo se ve en el directo. Si lo cambias, vuelve a pulsar «Aplicar en OBS» para aplicar los cambios.",
       "vol": "Sonido", "vol.none": "Apagado",
@@ -3405,27 +3470,38 @@
       "log.ebs.renewed": "o pareamento foi renovado; ele não expira enquanto você continuar usando",
       "log.ebs.expired": "o pareamento expirou porque ficou muito tempo sem uso. Pareie de novo; a sobreposição no OBS volta a funcionar quando você fizer isso",
       "nav.tw": "Ajustes da Twitch",
-      "tw.lock": "Não dá para mudar aqui",
-      "tw.note": "Estes são os ajustes que você escolhe em Configurar do SHUTTERPARTY na Twitch. Para mudá-los, abra na Twitch.",
+      "tw.note": "Estes são os ajustes que você escolhe em Configurar do SHUTTERPARTY na Twitch. Você também pode mudá-los nos ajustes da extensão na Twitch.",
       "tw.open": "Abrir na Twitch",
       "tw.openHint": "Quando a página da extensão abrir, clique em \"Configurar\".",
-      "tw.again": "Ler de novo",
-      "tw.reading": "Lendo…",
-      "tw.readAt": "Lido às {t}",
+      "tw.again": "Atualizar",
+      "tw.reading": "Carregando…",
+      "tw.readAt": "Às {t}",
       "tw.unpaired": "Depois de parear, os valores atuais aparecem aqui.",
-      "tw.old": "O servidor está desatualizado, então não dá para ler os valores atuais.",
       "tw.cut": "O pareamento não funciona mais, então não dá para ler os valores atuais. Pareie de novo em \"Conexões\".",
-      "tw.fail": "Não foi possível ler os valores atuais. Clique em \"Ler de novo\" daqui a pouco.",
-      "tw.minAll": "Todos os valores aparecem",
-      "tw.cd.ready": "A contagem regressiva está disponível",
-      "tw.cd.none": "Nenhum valor está com a contagem regressiva ligada",
-      "tw.irlCd": "Enquanto você transmite deste OBS, toda foto com Bits tem contagem regressiva. (Isso é definido em \"Ao transmitir deste OBS\", em \"Conexões\".)",
-      "tw.chatAs": "Os avisos saem com o seu nome",
+      "tw.fail": "Não foi possível carregar os valores atuais. Espere um pouco e clique em \"Atualizar\".",
+      "tw.minAll": "Todos os botões de valor estão ativos",
+      "tw.cd.ready": "A contagem regressiva está ligada",
+      "tw.cd.none": "Nenhum botão tem a contagem regressiva configurada",
+      "tw.irlCd": "Enquanto você transmite do OBS deste PC, toda foto com Bits tem contagem regressiva. (Isso é definido em \"Ao transmitir deste OBS\", em \"Conexões\".)",
+      "tw.chatAs": "Os avisos são enviados pela sua conta",
       "tw.rail.goal": "Meta {n} pt",
-      "tw.rail.paused": "Obturador parado",
-      "log.tw.old": "o servidor está desatualizado; não dá para ler os ajustes da Twitch",
+      "tw.rail.paused": "As fotos estão pausadas",
       "log.tw.cut": "o pareamento não funciona mais; não dá para ler os ajustes da Twitch. Pareie de novo",
       "log.tw.fail": "não foi possível ler os ajustes da Twitch. Tente de novo daqui a pouco",
+      "tw.edit.why": "Antes de salvar, vamos verificar sua conta na Twitch. Não pedimos permissões como escrever no chat.",
+      "tw.edit.wait": "Clique em \"Autorizar\" na página da Twitch que abriu. Se a página não abriu, abra o link abaixo.",
+      "tw.edit.unlocking": "Verificando…",
+      "tw.edit.other": "Autorize com a conta do canal pareado. Outras contas não podem mudar estes ajustes.",
+      "tw.edit.ebsDown": "Não conseguimos verificar seu login. Clique em \"Mudar\" de novo.",
+      "tw.edit.n": "Mudanças não salvas: {n}",
+      "tw.edit.save": "Salvar",
+      "tw.edit.saveAgain": "Verificar e salvar",
+      "tw.edit.saving": "Salvando…",
+      "tw.edit.cancel": "Descartar mudanças",
+      "tw.edit.changed": "Os ajustes foram mudados na Twitch, então nada foi salvo. Clique em \"Atualizar\" e salve outra vez. Suas mudanças nesta página são mantidas.",
+      "tw.edit.again": "A verificação da Twitch expirou. Clique em \"Verificar e salvar\" para verificar de novo e salvar.",
+      "tw.edit.fail": "Não foi possível salvar as mudanças. Espere um momento e tente de novo. Se tiver pressa, você pode mudá-las em \"Abrir na Twitch\".",
+      "log.tw.saved": "os ajustes da Twitch foram salvos",
       "s.look": "Configurações visuais",
       "n.look": "Como fica na live. Se mudar, clique de novo em “Aplicar no OBS” para aplicar as mudanças.",
       "vol": "Som", "vol.none": "Desligado",
@@ -3880,27 +3956,38 @@
       "log.ebs.renewed": "die Kopplung wurde verlängert; sie läuft nicht ab, solange du sie weiter nutzt",
       "log.ebs.expired": "die Kopplung ist abgelaufen, weil sie lange nicht genutzt wurde. Kopple bitte neu; danach funktioniert auch das Overlay in OBS wieder",
       "nav.tw": "Twitch-Einstellungen",
-      "tw.lock": "Hier nicht änderbar",
-      "tw.note": "Das sind die Einstellungen, die du bei SHUTTERPARTY unter Konfigurieren auf Twitch wählst. Um sie zu ändern, öffne sie auf Twitch.",
+      "tw.note": "Das sind die Einstellungen, die du bei SHUTTERPARTY unter Konfigurieren auf Twitch wählst. Du kannst sie auch in den Einstellungen der Erweiterung auf Twitch ändern.",
       "tw.open": "Auf Twitch öffnen",
       "tw.openHint": "Wenn sich die Seite der Erweiterung öffnet, klicke auf „Konfigurieren“.",
-      "tw.again": "Neu lesen",
-      "tw.reading": "Wird gelesen…",
-      "tw.readAt": "Gelesen um {t}",
+      "tw.again": "Aktualisieren",
+      "tw.reading": "Wird geladen…",
+      "tw.readAt": "Stand {t}",
       "tw.unpaired": "Sobald du koppelst, erscheinen hier die aktuellen Werte.",
-      "tw.old": "Der Server ist veraltet, daher können die aktuellen Werte nicht gelesen werden.",
       "tw.cut": "Die Kopplung funktioniert nicht mehr, daher können die aktuellen Werte nicht gelesen werden. Kopple bitte unter „Verbindungen“ neu.",
-      "tw.fail": "Die aktuellen Werte konnten nicht gelesen werden. Klicke gleich noch einmal auf „Neu lesen“.",
-      "tw.minAll": "Alle Beträge werden angezeigt",
-      "tw.cd.ready": "Der Countdown ist verfügbar",
-      "tw.cd.none": "Bei keinem Betrag ist der Countdown eingeschaltet",
-      "tw.irlCd": "Solange du aus diesem OBS streamst, bekommt jedes Foto mit Bits einen Countdown. (Das stellst du unter „Beim Streamen aus diesem OBS“ in „Verbindungen“ ein.)",
-      "tw.chatAs": "Hinweise erscheinen unter deinem Namen",
+      "tw.fail": "Die aktuellen Werte konnten nicht geladen werden. Warte kurz und klicke dann auf „Aktualisieren“.",
+      "tw.minAll": "Alle Betragsschaltflächen sind aktiv",
+      "tw.cd.ready": "Der Countdown ist eingeschaltet",
+      "tw.cd.none": "Bei keiner Schaltfläche ist ein Countdown eingestellt",
+      "tw.irlCd": "Solange du aus dem OBS auf diesem PC streamst, bekommt jedes Foto mit Bits einen Countdown. (Das stellst du unter „Beim Streamen aus diesem OBS“ in „Verbindungen“ ein.)",
+      "tw.chatAs": "Hinweise werden von deinem Konto gesendet",
       "tw.rail.goal": "Ziel {n} pt",
-      "tw.rail.paused": "Auslöser gestoppt",
-      "log.tw.old": "der Server ist veraltet; die Twitch-Einstellungen können nicht gelesen werden",
+      "tw.rail.paused": "Fotos sind pausiert",
       "log.tw.cut": "die Kopplung funktioniert nicht mehr; die Twitch-Einstellungen können nicht gelesen werden. Kopple bitte neu",
       "log.tw.fail": "die Twitch-Einstellungen konnten nicht gelesen werden. Versuche es gleich noch einmal",
+      "tw.edit.why": "Vor dem Speichern prüfen wir dein Konto auf Twitch. Wir fordern keine Berechtigungen an, etwa zum Schreiben im Chat.",
+      "tw.edit.wait": "Klicke auf der geöffneten Twitch-Seite auf „Autorisieren“. Falls sich die Seite nicht geöffnet hat, öffne den Link unten.",
+      "tw.edit.unlocking": "Wird geprüft …",
+      "tw.edit.other": "Bitte autorisiere mit dem Konto des gekoppelten Kanals. Andere Konten können diese Einstellungen nicht ändern.",
+      "tw.edit.ebsDown": "Deine Anmeldung konnte nicht bestätigt werden. Bitte klicke erneut auf „Ändern“.",
+      "tw.edit.n": "Ungespeicherte Änderungen: {n}",
+      "tw.edit.save": "Speichern",
+      "tw.edit.saveAgain": "Bestätigen und speichern",
+      "tw.edit.saving": "Wird gespeichert …",
+      "tw.edit.cancel": "Änderungen verwerfen",
+      "tw.edit.changed": "Die Einstellungen wurden auf Twitch geändert, deshalb wurde nichts gespeichert. Klicke auf „Aktualisieren“ und speichere dann erneut. Deine Änderungen auf dieser Seite bleiben erhalten.",
+      "tw.edit.again": "Deine Bestätigung auf Twitch ist abgelaufen. Klicke auf „Bestätigen und speichern“, um dich erneut zu bestätigen und zu speichern.",
+      "tw.edit.fail": "Deine Änderungen konnten nicht gespeichert werden. Bitte warte kurz und versuche es erneut. Wenn es eilt, kannst du sie über „Auf Twitch öffnen“ ändern.",
+      "log.tw.saved": "die Twitch-Einstellungen wurden gespeichert",
       "s.look": "Aussehen",
       "n.look": "Wie es im Stream aussieht. Wenn du es später änderst, drücke erneut „In OBS übernehmen“, damit die Änderungen gelten.",
       "vol": "Ton", "vol.none": "Aus",
@@ -4355,27 +4442,38 @@
       "log.ebs.renewed": "l'association a été renouvelée ; elle n'expirera pas tant que tu continues à l'utiliser",
       "log.ebs.expired": "l'association a expiré parce qu'elle n'a pas été utilisée depuis longtemps. Associe à nouveau ; l'overlay dans OBS refonctionnera ensuite",
       "nav.tw": "Réglages Twitch",
-      "tw.lock": "Non modifiable ici",
-      "tw.note": "Ce sont les réglages que tu choisis dans Configurer de SHUTTERPARTY sur Twitch. Pour les changer, ouvre-les sur Twitch.",
+      "tw.note": "Ce sont les réglages que tu choisis dans Configurer de SHUTTERPARTY sur Twitch. Tu peux aussi les changer dans les réglages de l'extension sur Twitch.",
       "tw.open": "Ouvrir sur Twitch",
       "tw.openHint": "Quand la page de l'extension s'ouvre, clique sur « Configurer ».",
-      "tw.again": "Relire",
-      "tw.reading": "Lecture…",
-      "tw.readAt": "Lu à {t}",
+      "tw.again": "Actualiser",
+      "tw.reading": "Chargement…",
+      "tw.readAt": "À {t}",
       "tw.unpaired": "Une fois l'association faite, les valeurs actuelles apparaîtront ici.",
-      "tw.old": "Le serveur n'est pas à jour, donc les valeurs actuelles ne peuvent pas être lues.",
       "tw.cut": "L'association ne fonctionne plus, donc les valeurs actuelles ne peuvent pas être lues. Associe à nouveau dans « Connexions ».",
-      "tw.fail": "Impossible de lire les valeurs actuelles. Clique sur « Relire » dans un instant.",
-      "tw.minAll": "Tous les montants sont affichés",
-      "tw.cd.ready": "Le compte à rebours est disponible",
-      "tw.cd.none": "Aucun montant n'a le compte à rebours activé",
-      "tw.irlCd": "Tant que tu streames depuis cet OBS, chaque photo prise avec des Bits a un compte à rebours. (Cela se règle dans « En streamant depuis cet OBS », dans « Connexions ».)",
-      "tw.chatAs": "Les avis sont publiés à ton nom",
+      "tw.fail": "Impossible de charger les valeurs actuelles. Attends un instant, puis clique sur « Actualiser ».",
+      "tw.minAll": "Tous les boutons de montant sont actifs",
+      "tw.cd.ready": "Le compte à rebours est activé",
+      "tw.cd.none": "Aucun bouton n'a de compte à rebours réglé",
+      "tw.irlCd": "Tant que tu streames depuis l'OBS de ce PC, chaque photo prise avec des Bits a un compte à rebours. (Cela se règle dans « En streamant depuis cet OBS », dans « Connexions ».)",
+      "tw.chatAs": "Les avis sont envoyés depuis ton compte",
       "tw.rail.goal": "Objectif {n} pt",
-      "tw.rail.paused": "Déclencheur arrêté",
-      "log.tw.old": "le serveur n'est pas à jour ; les réglages Twitch ne peuvent pas être lus",
+      "tw.rail.paused": "Les photos sont en pause",
       "log.tw.cut": "l'association ne fonctionne plus ; les réglages Twitch ne peuvent pas être lus. Associe à nouveau",
       "log.tw.fail": "impossible de lire les réglages Twitch. Réessaie dans un instant",
+      "tw.edit.why": "Avant d'enregistrer, nous vérifions ton compte sur Twitch. Nous ne demandons aucune autorisation, comme écrire dans le chat.",
+      "tw.edit.wait": "Clique sur « Autoriser » sur la page Twitch qui s'est ouverte. Si la page ne s'est pas ouverte, ouvre le lien ci-dessous.",
+      "tw.edit.unlocking": "Vérification…",
+      "tw.edit.other": "Autorise avec le compte de la chaîne associée. Les autres comptes ne peuvent pas changer ces réglages.",
+      "tw.edit.ebsDown": "Nous n'avons pas pu vérifier ta connexion. Clique de nouveau sur « Modifier ».",
+      "tw.edit.n": "Modifications non enregistrées : {n}",
+      "tw.edit.save": "Enregistrer",
+      "tw.edit.saveAgain": "Vérifier et enregistrer",
+      "tw.edit.saving": "Enregistrement…",
+      "tw.edit.cancel": "Annuler les modifications",
+      "tw.edit.changed": "Les réglages ont été changés sur Twitch, donc rien n'a été enregistré. Clique sur « Actualiser », puis enregistre de nouveau. Tes modifications sur cette page sont conservées.",
+      "tw.edit.again": "Ta vérification sur Twitch a expiré. Clique sur « Vérifier et enregistrer » pour vérifier de nouveau et enregistrer.",
+      "tw.edit.fail": "Impossible d'enregistrer tes modifications. Attends un instant et réessaie. Si c'est urgent, tu peux les faire avec « Ouvrir sur Twitch ».",
+      "log.tw.saved": "réglages Twitch enregistrés",
       "s.look": "Apparence",
       "n.look": "Ce que ça donne à l'antenne. Si tu le modifies, appuie de nouveau sur « Appliquer dans OBS » pour que les changements soient pris en compte.",
       "vol": "Son", "vol.none": "Coupé",
@@ -4830,27 +4928,38 @@
       "log.ebs.renewed": "il collegamento è stato rinnovato; non scadrà finché continui a usarlo",
       "log.ebs.expired": "il collegamento è scaduto perché non è stato usato per molto tempo. Collega di nuovo; poi anche l'overlay in OBS tornerà a funzionare",
       "nav.tw": "Impostazioni Twitch",
-      "tw.lock": "Non modificabile qui",
-      "tw.note": "Queste sono le impostazioni che scegli in Configura di SHUTTERPARTY su Twitch. Per cambiarle, aprile su Twitch.",
+      "tw.note": "Queste sono le impostazioni che scegli in Configura di SHUTTERPARTY su Twitch. Puoi anche cambiarle nelle impostazioni dell'estensione su Twitch.",
       "tw.open": "Apri su Twitch",
       "tw.openHint": "Quando si apre la pagina dell'estensione, fai clic su \"Configura\".",
-      "tw.again": "Rileggi",
-      "tw.reading": "Lettura…",
-      "tw.readAt": "Letto alle {t}",
+      "tw.again": "Aggiorna",
+      "tw.reading": "Caricamento…",
+      "tw.readAt": "Alle {t}",
       "tw.unpaired": "Dopo il collegamento, qui compariranno i valori attuali.",
-      "tw.old": "Il server non è aggiornato, quindi i valori attuali non si possono leggere.",
       "tw.cut": "Il collegamento non funziona più, quindi i valori attuali non si possono leggere. Collega di nuovo in \"Connessioni\".",
-      "tw.fail": "Non è stato possibile leggere i valori attuali. Fai clic su \"Rileggi\" tra poco.",
-      "tw.minAll": "Tutti gli importi sono mostrati",
-      "tw.cd.ready": "Il conto alla rovescia è disponibile",
-      "tw.cd.none": "Nessun importo ha il conto alla rovescia attivo",
-      "tw.irlCd": "Mentre trasmetti da questo OBS, ogni foto con Bits ha il conto alla rovescia. (Si imposta in \"Quando trasmetti da questo OBS\", in \"Connessioni\".)",
-      "tw.chatAs": "Gli avvisi escono a tuo nome",
+      "tw.fail": "Non è stato possibile caricare i valori attuali. Aspetta un momento, poi fai clic su \"Aggiorna\".",
+      "tw.minAll": "Tutti i pulsanti degli importi sono attivi",
+      "tw.cd.ready": "Il conto alla rovescia è attivo",
+      "tw.cd.none": "Nessun pulsante ha il conto alla rovescia impostato",
+      "tw.irlCd": "Mentre trasmetti dall'OBS di questo PC, ogni foto con Bits ha il conto alla rovescia. (Si imposta in \"Quando trasmetti da questo OBS\", in \"Connessioni\".)",
+      "tw.chatAs": "Gli avvisi vengono inviati dal tuo account",
       "tw.rail.goal": "Obiettivo {n} pt",
-      "tw.rail.paused": "Otturatore fermo",
-      "log.tw.old": "il server non è aggiornato; le impostazioni Twitch non si possono leggere",
+      "tw.rail.paused": "Le foto sono in pausa",
       "log.tw.cut": "il collegamento non funziona più; le impostazioni Twitch non si possono leggere. Collega di nuovo",
       "log.tw.fail": "non è stato possibile leggere le impostazioni Twitch. Riprova tra poco",
+      "tw.edit.why": "Prima di salvare, verifichiamo il tuo account su Twitch. Non chiediamo autorizzazioni come scrivere in chat.",
+      "tw.edit.wait": "Fai clic su \"Autorizza\" nella pagina di Twitch che si è aperta. Se la pagina non si è aperta, apri il link qui sotto.",
+      "tw.edit.unlocking": "Verifica in corso…",
+      "tw.edit.other": "Autorizza con l'account del canale collegato. Altri account non possono cambiare queste impostazioni.",
+      "tw.edit.ebsDown": "Non siamo riusciti a verificare il tuo accesso. Fai di nuovo clic su \"Modifica\".",
+      "tw.edit.n": "Modifiche non salvate: {n}",
+      "tw.edit.save": "Salva",
+      "tw.edit.saveAgain": "Verifica e salva",
+      "tw.edit.saving": "Salvataggio…",
+      "tw.edit.cancel": "Annulla le modifiche",
+      "tw.edit.changed": "Le impostazioni sono state cambiate su Twitch, quindi non è stato salvato niente. Fai clic su \"Aggiorna\" e salva di nuovo. Le tue modifiche su questa pagina restano.",
+      "tw.edit.again": "La verifica su Twitch è scaduta. Fai clic su \"Verifica e salva\" per verificare di nuovo e salvare.",
+      "tw.edit.fail": "Non è stato possibile salvare le modifiche. Aspetta un momento e riprova. Se hai fretta, puoi cambiarle con \"Apri su Twitch\".",
+      "log.tw.saved": "impostazioni Twitch salvate",
       "s.look": "Impostazioni visive",
       "n.look": "Come appare in diretta. Se lo cambi, premi di nuovo «Applica a OBS» per applicare le modifiche.",
       "vol": "Audio", "vol.none": "Spento",
@@ -5305,27 +5414,38 @@
       "log.ebs.renewed": "연동을 연장했습니다. 계속 사용하는 동안에는 만료되지 않습니다",
       "log.ebs.expired": "오랫동안 사용하지 않아 연동이 만료되었습니다. 다시 연동해 주세요. 다시 연동하면 OBS 의 오버레이도 돌아옵니다",
       "nav.tw": "Twitch 쪽 설정",
-      "tw.lock": "이 페이지에서는 바꿀 수 없습니다",
-      "tw.note": "여기 있는 것은 Twitch 에서 SHUTTERPARTY 의 「설정」에서 정하는 설정입니다. 바꾸려면 Twitch 에서 열어 주세요.",
+      "tw.note": "이것은 Twitch 에서 SHUTTERPARTY 의 「설정」에서 정하는 설정입니다. Twitch 의 확장 프로그램 설정에서도 바꿀 수 있습니다.",
       "tw.open": "Twitch 에서 열기",
       "tw.openHint": "확장 프로그램 페이지가 열리면 「설정」을 눌러 주세요.",
-      "tw.again": "다시 읽기",
-      "tw.reading": "읽는 중…",
-      "tw.readAt": "{t} 에 읽었습니다",
+      "tw.again": "새로 고침",
+      "tw.reading": "불러오는 중…",
+      "tw.readAt": "{t} 기준",
       "tw.unpaired": "연동하면 지금 값이 여기에 표시됩니다.",
-      "tw.old": "서버가 오래되어 지금 값을 읽을 수 없습니다.",
       "tw.cut": "연동이 끊어져 지금 값을 읽을 수 없습니다. 「연결」에서 다시 연동해 주세요.",
-      "tw.fail": "지금 값을 읽지 못했습니다. 잠시 후 「다시 읽기」를 눌러 주세요.",
-      "tw.minAll": "모든 금액이 표시됩니다",
-      "tw.cd.ready": "카운트다운을 할 수 있습니다",
-      "tw.cd.none": "카운트다운을 하는 금액이 없습니다",
-      "tw.irlCd": "이 OBS 로 방송하는 동안에는 Bits 촬영이 모두 카운트다운을 합니다(「연결」의 「이 OBS 로 방송할 때」 설정).",
-      "tw.chatAs": "내 이름으로 나갑니다",
+      "tw.fail": "현재 값을 불러오지 못했습니다. 잠시 후 「새로 고침」을 눌러 주세요.",
+      "tw.minAll": "모든 금액 버튼이 활성화되어 있습니다",
+      "tw.cd.ready": "카운트다운이 켜져 있습니다",
+      "tw.cd.none": "카운트다운을 설정한 버튼이 없습니다",
+      "tw.irlCd": "이 PC 의 OBS 로 방송하는 동안에는 Bits 촬영이 모두 카운트다운을 합니다(「연결」의 「이 OBS 로 방송할 때」 설정).",
+      "tw.chatAs": "내 계정으로 알림을 보냅니다",
       "tw.rail.goal": "목표 {n} pt",
-      "tw.rail.paused": "셔터를 멈춘 상태",
-      "log.tw.old": "서버가 오래되어 Twitch 쪽 설정을 읽을 수 없습니다",
+      "tw.rail.paused": "촬영을 멈춘 상태",
       "log.tw.cut": "연동이 끊어져 Twitch 쪽 설정을 읽을 수 없습니다. 다시 연동해 주세요",
       "log.tw.fail": "Twitch 쪽 설정을 읽지 못했습니다. 잠시 후 다시 시도해 주세요",
+      "tw.edit.why": "저장하기 전에 Twitch 에서 계정을 확인합니다. 채팅 쓰기 같은 권한은 요청하지 않습니다.",
+      "tw.edit.wait": "열린 Twitch 페이지에서 「승인」을 눌러 주세요. 페이지가 열리지 않았다면 아래 링크를 열어 주세요.",
+      "tw.edit.unlocking": "확인하는 중…",
+      "tw.edit.other": "연동한 채널의 계정으로 허가해 주세요. 다른 계정으로는 이 설정을 바꿀 수 없습니다.",
+      "tw.edit.ebsDown": "로그인을 확인하지 못했습니다. 「변경」을 다시 눌러 주세요.",
+      "tw.edit.n": "저장하지 않은 변경: {n}건",
+      "tw.edit.save": "저장",
+      "tw.edit.saveAgain": "확인하고 저장",
+      "tw.edit.saving": "저장하는 중…",
+      "tw.edit.cancel": "변경 취소",
+      "tw.edit.changed": "Twitch 쪽에서 설정이 바뀌어서 저장하지 않았습니다. 「새로 고침」을 누른 다음 다시 저장해 주세요. 이 페이지에서 바꾼 값은 유지됩니다.",
+      "tw.edit.again": "Twitch 확인의 유효 기간이 지났습니다. 「확인하고 저장」을 누르면 다시 확인한 뒤 저장합니다.",
+      "tw.edit.fail": "저장하지 못했습니다. 잠시 기다린 뒤 다시 저장해 주세요. 급할 때는 「Twitch 에서 열기」에서 바꿀 수 있습니다.",
+      "log.tw.saved": "Twitch 쪽 설정을 저장했습니다",
       "s.look": "연출 설정",
       "n.look": "방송 화면에 나오는 모습입니다. 바꾼 뒤에는 다시 「OBS 에 반영」을 누르면 바뀝니다.",
       "vol": "소리", "vol.none": "끔",
@@ -5780,27 +5900,38 @@
       "log.ebs.renewed": "已延长配对。持续使用期间不会失效",
       "log.ebs.expired": "配对因长时间未使用而过期。请重新配对。重新配对后，OBS 里的叠加层也会恢复",
       "nav.tw": "Twitch 端的设置",
-      "tw.lock": "此页面无法更改",
-      "tw.note": "这里是在 Twitch 上 SHUTTERPARTY 的「设置」中决定的设置。要更改，请在 Twitch 上打开。",
+      "tw.note": "这是在 Twitch 上 SHUTTERPARTY 的「设置」中决定的设置。也可以在 Twitch 的扩展设置中更改。",
       "tw.open": "在 Twitch 上打开",
       "tw.openHint": "扩展页面打开后，请点击「设置」。",
-      "tw.again": "重新读取",
-      "tw.reading": "正在读取…",
-      "tw.readAt": "{t} 读取",
+      "tw.again": "刷新",
+      "tw.reading": "正在加载…",
+      "tw.readAt": "截至 {t}",
       "tw.unpaired": "配对后，当前的值会显示在这里。",
-      "tw.old": "服务器版本过旧，无法读取当前的值。",
       "tw.cut": "配对已失效，无法读取当前的值。请在「连接」中重新配对。",
-      "tw.fail": "没能读取当前的值。请稍后点击「重新读取」。",
-      "tw.minAll": "所有金额都会显示",
-      "tw.cd.ready": "可以倒计时",
-      "tw.cd.none": "没有开启倒计时的金额",
-      "tw.irlCd": "从这个 OBS 直播期间，用 Bits 拍的照片都会倒计时（「连接」中「从这个 OBS 直播时」的设置）。",
-      "tw.chatAs": "提醒会以你的名字发出",
+      "tw.fail": "没能加载当前的值。请稍后点击「刷新」。",
+      "tw.minAll": "所有金额按钮均已启用",
+      "tw.cd.ready": "倒计时已开启",
+      "tw.cd.none": "没有设置倒计时的按钮",
+      "tw.irlCd": "从这台电脑的 OBS 直播期间，用 Bits 拍的照片都会倒计时（「连接」中「从这个 OBS 直播时」的设置）。",
+      "tw.chatAs": "提醒会从你的账号发出",
       "tw.rail.goal": "目标 {n} pt",
-      "tw.rail.paused": "快门已停止",
-      "log.tw.old": "服务器版本过旧，无法读取 Twitch 端的设置",
+      "tw.rail.paused": "已暂停拍摄",
       "log.tw.cut": "配对已失效，无法读取 Twitch 端的设置。请重新配对",
       "log.tw.fail": "没能读取 Twitch 端的设置。请稍后再试",
+      "tw.edit.why": "保存之前，会在 Twitch 上确认你的账号。不会请求在聊天中发言等权限。",
+      "tw.edit.wait": "请在打开的 Twitch 页面上点击「授权」。如果页面没有打开，请打开下面的链接。",
+      "tw.edit.unlocking": "正在确认…",
+      "tw.edit.other": "请用已配对频道的账号授权。其他账号无法更改这些设置。",
+      "tw.edit.ebsDown": "没能确认你的登录。请再次点击「更改」。",
+      "tw.edit.n": "未保存的更改：{n} 项",
+      "tw.edit.save": "保存",
+      "tw.edit.saveAgain": "确认并保存",
+      "tw.edit.saving": "正在保存…",
+      "tw.edit.cancel": "放弃更改",
+      "tw.edit.changed": "设置已在 Twitch 上被更改，所以没有保存。请点击「刷新」，然后再保存一次。你在此页面的更改会保留。",
+      "tw.edit.again": "Twitch 的确认已过期。点击「确认并保存」后，会再次确认，然后保存。",
+      "tw.edit.fail": "没能保存更改。请稍等片刻后再保存一次。如果着急，可以通过「在 Twitch 上打开」进行更改。",
+      "log.tw.saved": "已保存 Twitch 端的设置",
       "s.look": "演出效果设置",
       "n.look": "在直播画面上的样子。之后改完再按一次「应用到 OBS」就会替换。",
       "vol": "声音", "vol.none": "关",
@@ -6255,27 +6386,38 @@
       "log.ebs.renewed": "связь продлена; она не истечёт, пока вы продолжаете ей пользоваться",
       "log.ebs.expired": "срок связи истёк, потому что ею долго не пользовались. Свяжите заново — после этого оверлей в OBS снова заработает",
       "nav.tw": "Настройки Twitch",
-      "tw.lock": "Здесь не изменить",
-      "tw.note": "Это настройки, которые вы выбираете в «Настроить» у SHUTTERPARTY на Twitch. Чтобы изменить их, откройте на Twitch.",
+      "tw.note": "Это настройки, которые вы выбираете в «Настроить» у SHUTTERPARTY на Twitch. Изменить их можно и в настройках расширения на Twitch.",
       "tw.open": "Открыть на Twitch",
       "tw.openHint": "Когда откроется страница расширения, нажмите «Настроить».",
-      "tw.again": "Прочитать снова",
-      "tw.reading": "Читаем…",
-      "tw.readAt": "Прочитано в {t}",
+      "tw.again": "Обновить",
+      "tw.reading": "Загрузка…",
+      "tw.readAt": "На {t}",
       "tw.unpaired": "После связывания здесь появятся текущие значения.",
-      "tw.old": "Сервер устарел, поэтому текущие значения не прочитать.",
       "tw.cut": "Связь больше не работает, поэтому текущие значения не прочитать. Свяжите заново в «Подключениях».",
-      "tw.fail": "Не удалось прочитать текущие значения. Нажмите «Прочитать снова» чуть позже.",
-      "tw.minAll": "Показываются все суммы",
-      "tw.cd.ready": "Обратный отсчёт доступен",
-      "tw.cd.none": "Ни у одной суммы не включён обратный отсчёт",
-      "tw.irlCd": "Пока вы транслируете из этого OBS, у каждого снимка за Bits есть обратный отсчёт. (Это задаётся в «При трансляции из этого OBS» в «Подключениях».)",
-      "tw.chatAs": "Уведомления приходят от вашего имени",
+      "tw.fail": "Не удалось загрузить текущие значения. Подождите немного и нажмите «Обновить».",
+      "tw.minAll": "Все кнопки сумм активны",
+      "tw.cd.ready": "Обратный отсчёт включён",
+      "tw.cd.none": "Ни у одной кнопки не задан обратный отсчёт",
+      "tw.irlCd": "Пока вы транслируете из OBS на этом ПК, у каждого снимка за Bits есть обратный отсчёт. (Это задаётся в «При трансляции из этого OBS» в «Подключениях».)",
+      "tw.chatAs": "Уведомления отправляются с вашего аккаунта",
       "tw.rail.goal": "Цель {n} pt",
-      "tw.rail.paused": "Затвор остановлен",
-      "log.tw.old": "сервер устарел — настройки Twitch не прочитать",
+      "tw.rail.paused": "Съёмка приостановлена",
       "log.tw.cut": "связь больше не работает — настройки Twitch не прочитать. Свяжите заново",
       "log.tw.fail": "не удалось прочитать настройки Twitch. Попробуйте чуть позже",
+      "tw.edit.why": "Перед сохранением мы проверим ваш аккаунт на Twitch. Мы не запрашиваем разрешений, например на сообщения в чате.",
+      "tw.edit.wait": "Нажмите «Авторизовать» на открывшейся странице Twitch. Если страница не открылась, откройте ссылку ниже.",
+      "tw.edit.unlocking": "Проверяем…",
+      "tw.edit.other": "Подтвердите вход с аккаунта связанного канала. Другие аккаунты не могут менять эти настройки.",
+      "tw.edit.ebsDown": "Не удалось проверить ваш вход. Нажмите «Изменить» ещё раз.",
+      "tw.edit.n": "Несохранённые изменения: {n}",
+      "tw.edit.save": "Сохранить",
+      "tw.edit.saveAgain": "Проверить и сохранить",
+      "tw.edit.saving": "Сохраняем…",
+      "tw.edit.cancel": "Отменить изменения",
+      "tw.edit.changed": "Настройки были изменены на Twitch, поэтому ничего не сохранено. Нажмите «Обновить» и сохраните ещё раз. Ваши изменения на этой странице останутся.",
+      "tw.edit.again": "Срок проверки на Twitch истёк. Нажмите «Проверить и сохранить», чтобы пройти проверку снова и сохранить.",
+      "tw.edit.fail": "Не удалось сохранить изменения. Подождите немного и попробуйте ещё раз. Если нужно срочно, измените их через «Открыть на Twitch».",
+      "log.tw.saved": "настройки Twitch сохранены",
       "s.look": "Настройки оформления",
       "n.look": "Как это выглядит в эфире. Поменяйте позже и снова нажмите «Применить в OBS», чтобы заменить.",
       "vol": "Звук", "vol.none": "Выкл.",
@@ -6730,27 +6872,38 @@
       "log.ebs.renewed": "parowanie zostało przedłużone; nie wygaśnie, dopóki z niego korzystasz",
       "log.ebs.expired": "parowanie wygasło, bo długo nie było używane. Sparuj ponownie; potem nakładka w OBS znów zadziała",
       "nav.tw": "Ustawienia Twitcha",
-      "tw.lock": "Nie można tu zmienić",
-      "tw.note": "To ustawienia, które wybierasz w Konfiguruj przy SHUTTERPARTY na Twitchu. Aby je zmienić, otwórz je na Twitchu.",
+      "tw.note": "To ustawienia, które wybierasz w Konfiguruj przy SHUTTERPARTY na Twitchu. Możesz je też zmienić w ustawieniach rozszerzenia na Twitchu.",
       "tw.open": "Otwórz na Twitchu",
       "tw.openHint": "Gdy otworzy się strona rozszerzenia, kliknij „Konfiguruj”.",
-      "tw.again": "Odczytaj ponownie",
-      "tw.reading": "Odczytywanie…",
-      "tw.readAt": "Odczytano o {t}",
+      "tw.again": "Odśwież",
+      "tw.reading": "Wczytywanie…",
+      "tw.readAt": "Stan na {t}",
       "tw.unpaired": "Po sparowaniu pojawią się tu bieżące wartości.",
-      "tw.old": "Serwer jest nieaktualny, więc nie można odczytać bieżących wartości.",
       "tw.cut": "Parowanie już nie działa, więc nie można odczytać bieżących wartości. Sparuj ponownie w „Połączeniach”.",
-      "tw.fail": "Nie udało się odczytać bieżących wartości. Za chwilę kliknij „Odczytaj ponownie”.",
-      "tw.minAll": "Widoczne są wszystkie kwoty",
-      "tw.cd.ready": "Odliczanie jest dostępne",
-      "tw.cd.none": "Żadna kwota nie ma włączonego odliczania",
-      "tw.irlCd": "Gdy streamujesz z tego OBS, każde zdjęcie za Bits ma odliczanie. (Ustawia się to w „Gdy streamujesz z tego OBS” w „Połączeniach”.)",
-      "tw.chatAs": "Powiadomienia idą w twoim imieniu",
+      "tw.fail": "Nie udało się wczytać bieżących wartości. Poczekaj chwilę i kliknij „Odśwież”.",
+      "tw.minAll": "Wszystkie przyciski kwot są aktywne",
+      "tw.cd.ready": "Odliczanie jest włączone",
+      "tw.cd.none": "Żaden przycisk nie ma ustawionego odliczania",
+      "tw.irlCd": "Gdy streamujesz z OBS na tym komputerze, każde zdjęcie za Bits ma odliczanie. (Ustawia się to w „Gdy streamujesz z tego OBS” w „Połączeniach”.)",
+      "tw.chatAs": "Powiadomienia są wysyłane z twojego konta",
       "tw.rail.goal": "Cel {n} pt",
-      "tw.rail.paused": "Migawka zatrzymana",
-      "log.tw.old": "serwer jest nieaktualny; nie można odczytać ustawień Twitcha",
+      "tw.rail.paused": "Zdjęcia są wstrzymane",
       "log.tw.cut": "parowanie już nie działa; nie można odczytać ustawień Twitcha. Sparuj ponownie",
       "log.tw.fail": "nie udało się odczytać ustawień Twitcha. Spróbuj ponownie za chwilę",
+      "tw.edit.why": "Przed zapisaniem zweryfikujemy Twoje konto na Twitchu. Nie prosimy o uprawnienia, takie jak pisanie na czacie.",
+      "tw.edit.wait": "Kliknij „Autoryzuj” na otwartej stronie Twitcha. Jeśli strona się nie otworzyła, otwórz link poniżej.",
+      "tw.edit.unlocking": "Sprawdzanie…",
+      "tw.edit.other": "Autoryzuj kontem sparowanego kanału. Inne konta nie mogą zmieniać tych ustawień.",
+      "tw.edit.ebsDown": "Nie udało się zweryfikować Twojego logowania. Kliknij ponownie „Zmień”.",
+      "tw.edit.n": "Niezapisane zmiany: {n}",
+      "tw.edit.save": "Zapisz",
+      "tw.edit.saveAgain": "Zweryfikuj i zapisz",
+      "tw.edit.saving": "Zapisywanie…",
+      "tw.edit.cancel": "Odrzuć zmiany",
+      "tw.edit.changed": "Ustawienia zostały zmienione na Twitchu, więc nic nie zapisano. Kliknij „Odśwież”, a potem zapisz jeszcze raz. Twoje zmiany na tej stronie zostaną zachowane.",
+      "tw.edit.again": "Weryfikacja na Twitchu wygasła. Kliknij „Zweryfikuj i zapisz”, aby zweryfikować się ponownie i zapisać.",
+      "tw.edit.fail": "Nie udało się zapisać zmian. Poczekaj chwilę i spróbuj ponownie. Jeśli to pilne, możesz je zmienić przez „Otwórz na Twitchu”.",
+      "log.tw.saved": "zapisano ustawienia Twitcha",
       "s.look": "Wybierz wygląd",
       "n.look": "Jak to wygląda na streamie. Po zmianie naciśnij ponownie „Zastosuj w OBS”, aby podmienić wygląd.",
       "vol": "Dźwięk", "vol.none": "Wył.",
@@ -7205,27 +7358,38 @@
       "log.ebs.renewed": "eşleştirme yenilendi; kullanmaya devam ettiğiniz sürece süresi dolmaz",
       "log.ebs.expired": "eşleştirme uzun süre kullanılmadığı için sona erdi. Lütfen yeniden eşleştirin; ardından OBS'deki katman da yeniden çalışır",
       "nav.tw": "Twitch ayarları",
-      "tw.lock": "Burada değiştirilemez",
-      "tw.note": "Bunlar, Twitch'te SHUTTERPARTY'nin Yapılandır sayfasında seçtiğiniz ayarlardır. Değiştirmek için Twitch'te açın.",
+      "tw.note": "Bunlar, Twitch'te SHUTTERPARTY'nin Yapılandır sayfasında seçtiğiniz ayarlardır. Bunları Twitch'teki uzantı ayarlarından da değiştirebilirsiniz.",
       "tw.open": "Twitch'te aç",
       "tw.openHint": "Uzantı sayfası açılınca \"Yapılandır\"a tıklayın.",
-      "tw.again": "Yeniden oku",
-      "tw.reading": "Okunuyor…",
-      "tw.readAt": "{t} itibarıyla okundu",
+      "tw.again": "Yenile",
+      "tw.reading": "Yükleniyor…",
+      "tw.readAt": "{t} itibarıyla",
       "tw.unpaired": "Eşleştirdiğinizde güncel değerler burada görünür.",
-      "tw.old": "Sunucu güncel değil, bu yüzden güncel değerler okunamıyor.",
       "tw.cut": "Eşleştirme artık çalışmıyor, bu yüzden güncel değerler okunamıyor. Lütfen \"Bağlantılar\"da yeniden eşleştirin.",
-      "tw.fail": "Güncel değerler okunamadı. Biraz sonra \"Yeniden oku\"ya tıklayın.",
-      "tw.minAll": "Tüm tutarlar gösteriliyor",
-      "tw.cd.ready": "Geri sayım kullanılabilir",
-      "tw.cd.none": "Hiçbir tutarda geri sayım açık değil",
-      "tw.irlCd": "Bu OBS'ten yayın yaparken Bits ile çekilen her fotoğrafta geri sayım olur. (Bu, \"Bağlantılar\"daki \"Bu OBS'ten yayın yaparken\" ayarından yapılır.)",
-      "tw.chatAs": "Bildirimler sizin adınızla gider",
+      "tw.fail": "Güncel değerler yüklenemedi. Biraz bekleyip \"Yenile\"ye tıklayın.",
+      "tw.minAll": "Tüm tutar düğmeleri etkin",
+      "tw.cd.ready": "Geri sayım açık",
+      "tw.cd.none": "Hiçbir düğmede geri sayım ayarlı değil",
+      "tw.irlCd": "Bu bilgisayardaki OBS'ten yayın yaparken Bits ile çekilen her fotoğrafta geri sayım olur. (Bu, \"Bağlantılar\"daki \"Bu OBS'ten yayın yaparken\" ayarından yapılır.)",
+      "tw.chatAs": "Bildirimler sizin hesabınızdan gönderilir",
       "tw.rail.goal": "Hedef {n} pt",
-      "tw.rail.paused": "Deklanşör durduruldu",
-      "log.tw.old": "sunucu güncel değil; Twitch ayarları okunamıyor",
+      "tw.rail.paused": "Fotoğraf çekimi duraklatıldı",
       "log.tw.cut": "eşleştirme artık çalışmıyor; Twitch ayarları okunamıyor. Lütfen yeniden eşleştirin",
       "log.tw.fail": "Twitch ayarları okunamadı. Lütfen biraz sonra tekrar deneyin",
+      "tw.edit.why": "Kaydetmeden önce hesabınızı Twitch'te doğrularız. Sohbete yazma gibi izinler istemeyiz.",
+      "tw.edit.wait": "Açılan Twitch sayfasında \"Yetkilendir\"e tıklayın. Sayfa açılmadıysa aşağıdaki bağlantıyı açın.",
+      "tw.edit.unlocking": "Doğrulanıyor…",
+      "tw.edit.other": "Lütfen eşleştirilmiş kanalın hesabıyla yetki verin. Diğer hesaplar bu ayarları değiştiremez.",
+      "tw.edit.ebsDown": "Girişiniz doğrulanamadı. Lütfen \"Değiştir\"e yeniden tıklayın.",
+      "tw.edit.n": "Kaydedilmemiş değişiklik: {n}",
+      "tw.edit.save": "Kaydet",
+      "tw.edit.saveAgain": "Doğrula ve kaydet",
+      "tw.edit.saving": "Kaydediliyor…",
+      "tw.edit.cancel": "Değişiklikleri geri al",
+      "tw.edit.changed": "Ayarlar Twitch'te değiştirilmiş, bu yüzden hiçbir şey kaydedilmedi. \"Yenile\"ye tıklayın, ardından yeniden kaydedin. Bu sayfadaki değişiklikleriniz korunur.",
+      "tw.edit.again": "Twitch doğrulamanızın süresi doldu. Yeniden doğrulayıp kaydetmek için \"Doğrula ve kaydet\"e tıklayın.",
+      "tw.edit.fail": "Değişiklikleriniz kaydedilemedi. Lütfen biraz bekleyip yeniden deneyin. Acil ise değişiklikleri \"Twitch'te aç\" ile yapabilirsiniz.",
+      "log.tw.saved": "Twitch ayarları kaydedildi",
       "s.look": "Görünümü belirleyin",
       "n.look": "Yayında nasıl göründüğü. Değiştirdiğinizde, değişiklikleri uygulamak için yeniden “OBS'ye uygula” düğmesine basın.",
       "vol": "Ses", "vol.none": "Kapalı",
@@ -7548,7 +7712,7 @@
      hash of this page with the next line held still, so it changes whenever
      either page does. tools/build-pages.mjs writes it. */
   /* @generated setup-stamp — この行を除いた設定ページの中身。手で書き換えない */
-  var SETUP_STAMP = "su-17f8d6021e67";
+  var SETUP_STAMP = "su-179513d87b91";
   /* @end setup-stamp */
 
   /* The languages, in their own names. A list of translated language names
@@ -8702,6 +8866,8 @@
     discordWebhook: $("discordWebhook"), dSheet: $("discordSheet"), dPaid: $("discordPaid"),
     irlChat: $("irlChat"), irlCd: $("irlCd"),
     twOpen: $("twOpen"), twOpenHint: $("twOpenHint"), twAt: $("twAt"), twAgain: $("twAgain"),
+    twEditWhy: $("twEditWhy"), twLoginSlot: $("twLoginSlot"), twSay: $("twSay"),
+    twSave: $("twSave"), twSaveN: $("twSaveN"), twCancel: $("twCancel"), twSaveGo: $("twSaveGo"),
     twWhy: $("twWhy"), twBody: $("twBody"),
     dTest: $("btnDiscordTest"), dClear: $("btnDiscordClear"),
     hDiscordDir: $("hDiscordDir"), hDiscordBad: $("hDiscordBad"), hDiscordResult: $("hDiscordResult"),
@@ -8781,7 +8947,6 @@
     setText("rConn", "nav.conn");
     setText("rTw", "nav.tw");
     setText("sTw", "nav.tw");
-    setText("twLockWord", "tw.lock");
     setText("nTw", "tw.note");
     setText("twOpenWord", "tw.open");
     setText("twOpenHint", "tw.openHint");
@@ -13886,9 +14051,11 @@
     // the store has said what it already holds (99-go.js).
     if (secretState === "loading") return;
     dropLogin(false);
-    loginWhy = why === "cut" ? "cut" : "pair";
+    loginWhy = why === "cut" || why === "edit" ? why : "pair";
     // Pairing always asks for the chat too: notices go only in the
-    // broadcaster's name (docs/chat-guide-plan.md §0 の 4). A cut asks for nothing.
+    // broadcaster's name (docs/chat-guide-plan.md §0 の 4). A cut asks for
+    // nothing, and nor does a change of the settings: it only has to prove
+    // who is here (docs/twitch-settings-view-plan.md 段 3).
     loginScopes = loginWhy === "pair" ? CHAT_SCOPES : "";
     var mine = loginRun;
     var scopes = loginScopes;
@@ -13910,7 +14077,10 @@
       // appeared cannot be read — which is why the link and the code are shown
       // every time rather than only when it did not.
       try { window.open(url, "_blank", "noopener"); } catch (e) {}
-      setLogin("waiting", "login.wait");
+      // Saving the Twitch settings shows no code to compare: Twitch's page,
+      // opened just now from this click, carries the code itself (本人 2026-12-14).
+      if (loginWhy === "edit") setLogin("waiting", "tw.edit.wait");
+      else setLogin("waiting", "login.wait");
       pollLogin(mine, d.device_code, seconds(d.interval, 1, 60, 5) * 1000,
                 Date.now() + seconds(d.expires_in, 1, 3600, 1800) * 1000, 0, scopes);
     }).catch(function () {
@@ -13985,6 +14155,13 @@
         linkLogin();
         return;
       }
+      // A change goes straight on too: nothing ends, and a login by somebody
+      // else is refused by the EBS and said so.
+      if (loginWhy === "edit") {
+        loginState = "confirm";
+        unlockEdit();
+        return;
+      }
       setLogin("confirm", "remote.as");
       // Whoever pressed "allow" is looking at Twitch's tab. The mark in this
       // tab's title (renderLogin) and the button under the hand are what say
@@ -14002,6 +14179,7 @@
   function linkLogin() {
     if (loginState !== "confirm" || !loginToken) return;
     if (loginWhy === "cut") { cutRemotes(); return; }
+    if (loginWhy === "edit") { unlockEdit(); return; }
     var mine = loginRun;
     var token = loginToken;
     var ebs = loginEbs();
@@ -14116,9 +14294,53 @@
     }).catch(askAgain);
   }
 
+  /** "Change": the Twitch token to /settings/unlock, once, for a ten-minute
+   *  ticket (docs/twitch-settings-view-plan.md 段 3). The token is revoked as
+   *  soon as the answer is in, whatever it was; the ticket stays in this
+   *  page's memory only (77-twitch-settings.js). */
+  function unlockEdit() {
+    var mine = loginRun;
+    var token = loginToken;
+    setLogin("linking", "tw.edit.unlocking");
+    var asked;
+    try {
+      asked = fetch(loginEbs() + "/settings/unlock?ch=" + encodeURIComponent(cfg.ch || ""), {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: token }),
+        signal: within(15000)
+      });
+    } catch (e) { endLogin("tw.edit.ebsDown", "bad"); return; }
+    asked.then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) {
+        return { status: res.status, d: d || {} };
+      });
+    }).then(function (r) {
+      if (mine !== loginRun) return;
+      if (r.status === 200 && typeof r.d.ticket === "string" && r.d.ticket) {
+        loginRun++;
+        loginToken = loginName = "";
+        setLogin("idle", "");
+        twitchRevoke(token, false);
+        twUnlocked(r.d.ticket, r.d.ttlMs);
+        return;
+      }
+      if (r.status === 403 && r.d.error === "other_channel") { endLogin("tw.edit.other", "bad"); return; }
+      if (r.status === 400 || r.status === 401) { endLogin("login.ebsNo", "bad"); return; }
+      if ((r.status === 503 && r.d.error === "not_configured") || r.status === 404 || r.status === 405) {
+        endLogin("tw.edit.fail", "warn");
+        return;
+      }
+      endLogin("tw.edit.ebsDown", "bad");
+    }).catch(function () {
+      if (mine === loginRun) endLogin("tw.edit.ebsDown", "bad");
+    });
+  }
+
   function stopLogin() {
     // "Nothing was paired" would read as the pairing gone, after a cut that was stopped.
-    endLogin(loginWhy === "cut" ? "remote.stopped" : "login.stopped", "");
+    // A change that was stopped changed nothing, and has nothing to say.
+    endLogin(loginWhy === "cut" ? "remote.stopped" : loginWhy === "edit" ? "" : "login.stopped", "");
   }
 
   /** A page that is closing or reloading takes the attempt with it. The token
@@ -14146,7 +14368,20 @@
     setLogin("idle", "");
   }
 
+  /* One box for every login, put where the press was: under "log in with
+     Twitch" on the Connections tab, or under "change" on the Twitch settings
+     tab (本人 2026-12-14「見た目はもう一つの連携ボタンと一緒で OK」). */
+  var loginHome = null;
+  function placeLoginBox() {
+    if (!loginHome) loginHome = { parent: el.loginBox.parentNode, next: el.loginBox.nextSibling };
+    var there = loginWhy === "edit" ? el.twLoginSlot : loginHome.parent;
+    if (el.loginBox.parentNode === there) return;
+    if (loginWhy === "edit") there.appendChild(el.loginBox);
+    else there.insertBefore(el.loginBox, loginHome.next);
+  }
+
   function renderLogin() {
+    placeLoginBox();
     var waiting = loginState === "waiting";
     var confirm = loginState === "confirm";
     el.login.textContent = t("login.start");
@@ -14159,8 +14394,8 @@
     el.loginBox.hidden = loginState === "idle" && !loginSay;
     el.loginSay.textContent = loginSay ? t(loginSay, { n: loginName }) : "";
     el.loginSay.className = loginSayCls;
-    el.loginCode.hidden = !waiting;
-    el.loginCode.textContent = waiting ? loginCode : "";
+    el.loginCode.hidden = !waiting || loginWhy === "edit";
+    el.loginCode.textContent = waiting && loginWhy !== "edit" ? loginCode : "";
     el.loginLinkRow.hidden = !waiting;
     el.loginLink.textContent = t("login.open");
     if (waiting) el.loginLink.href = loginUrl; else el.loginLink.removeAttribute("href");
@@ -14174,6 +14409,10 @@
     el.loginStop.hidden = !(waiting || confirm);
     el.loginStop.textContent = t("login.stop");
     el.loginBtns.hidden = el.loginGo.hidden && el.loginStop.hidden;
+    // Why a change asks for a login at all, beside the box, while one is on.
+    el.twEditWhy.hidden = !(loginWhy === "edit" && loginState !== "idle");
+    el.twEditWhy.textContent = t("tw.edit.why");
+    twHead();
     // A mark and no words: it has to read from another tab, in any language.
     document.title = (confirm ? "● " : "") + t("ttl");
 
@@ -14199,18 +14438,18 @@
 
   /* @generated tw-labels — src/extension/config/app.js。手で書き換えない */
   var TW_LABELS = {
-    ja: {"l.goal":"発動に必要な pt","l.free":"無料の撮影が進める pt","l.freeMax":"1 配信で 1 人が無料で撮れる回数","freeMax.paidonly":"なし","l.minBits":"有料の撮影の最低 Bits","l.paused":"いまはシャッターを止める","cd":"撮る前のカウントダウン","cd.off":"オフ","cd.on":"オン","cd.viewer":"視聴者が決める","l.cdSec":"カウントダウンの長さ","cd.sec":"{n} 秒","cd.stale":"オーバーレイを最新版に更新するまではカウントダウン機能は無効になります","chat":"撮影をチャットで通知","l.chatOn":"チャットで知らせる","chat.off":"オフ","chat.on":"オン","l.chatKinds":"通知内容","chat.k.cd":"カウントダウン","chat.k.party":"SHUTTER PARTY の開始","chat.k.shot":"撮影のあと","l.chatNames":"Bits で撮った人の名前","chat.names.off":"出さない","chat.names.on":"出す","l.chatLang":"チャットの言語","l.ignite":"パーティの始め方","ig.auto":"自動","ig.signal":"配信者の合図","l.igCap":"延長の上限","ig.cap":"+{n} 秒","ig.pending":"いまバーが満タンで、合図を待っています。ゴールと延長の上限の変更は、このパーティのあとから効きます。"},
-    en: {"l.goal":"pt needed to set it off","l.free":"pt added per free photo","l.freeMax":"Free photographs per viewer, per broadcast","freeMax.paidonly":"None","l.minBits":"Lowest amount of Bits for a paid photograph","l.paused":"Stop the shutter for now","cd":"Countdown before the photo","cd.off":"Off","cd.on":"On","cd.viewer":"Viewer decides","l.cdSec":"Countdown length","cd.sec":"{n} sec","cd.stale":"The countdown stays off until the overlay is updated to the latest version.","chat":"Chat notices for photos","l.chatOn":"Chat notices","chat.off":"Off","chat.on":"On","l.chatKinds":"Notices to send","chat.k.cd":"Countdown","chat.k.party":"SHUTTER PARTY starting","chat.k.shot":"After the photo","l.chatNames":"Name of viewers who used Bits","chat.names.off":"Don't show","chat.names.on":"Show","l.chatLang":"Chat language","l.ignite":"How the party starts","ig.auto":"Automatically","ig.signal":"On my signal","l.igCap":"Longest party extension","ig.cap":"+{n} sec","ig.pending":"The bar is full and waiting for your signal. Changes to the goal and the longest party extension take effect after this party."},
-    es: {"l.goal":"pt necesarios para activarlo","l.free":"pt que suma una foto gratis","l.freeMax":"Fotos gratis por espectador y directo","freeMax.paidonly":"Ninguna","l.minBits":"Mínimo de Bits para una foto de pago","l.paused":"Detener el obturador por ahora","cd":"Cuenta atrás antes de la foto","cd.off":"Desactivada","cd.on":"Activada","cd.viewer":"Decide el espectador","l.cdSec":"Duración de la cuenta atrás","cd.sec":"{n} s","cd.stale":"La cuenta atrás seguirá desactivada hasta que actualices el overlay a la última versión.","chat":"Avisos de fotos en el chat","l.chatOn":"Avisos en el chat","chat.off":"No","chat.on":"Sí","l.chatKinds":"Qué avisar","chat.k.cd":"Empieza el 3·2·1","chat.k.party":"Empieza la SHUTTER PARTY","chat.k.shot":"Foto tomada","l.chatNames":"Nombre de quien compra","chat.names.off":"No mostrar","chat.names.on":"Mostrar","l.chatLang":"Idioma del chat","l.ignite":"Cómo empieza la fiesta","ig.auto":"Automáticamente","ig.signal":"Con mi señal","l.igCap":"Prolongación máxima de la fiesta","ig.cap":"+{n} s","ig.pending":"La barra está llena y espera tu señal. Los cambios en la meta y en la prolongación máxima de la fiesta se aplican después de esta fiesta."},
-    pt: {"l.goal":"pt necessários para disparar","l.free":"pt que uma foto grátis soma","l.freeMax":"Fotos grátis por espectador, por live","freeMax.paidonly":"Nenhuma","l.minBits":"Mínimo de Bits para uma foto paga","l.paused":"Parar o obturador por agora","cd":"Contagem regressiva antes da foto","cd.off":"Desligada","cd.on":"Ligada","cd.viewer":"O espectador decide","l.cdSec":"Duração da contagem regressiva","cd.sec":"{n} s","cd.stale":"A contagem regressiva fica desligada até o overlay ser atualizado para a versão mais recente.","chat":"Avisos de fotos no chat","l.chatOn":"Avisos no chat","chat.off":"Não","chat.on":"Sim","l.chatKinds":"O que avisar","chat.k.cd":"Início do 3·2·1","chat.k.party":"Início da SHUTTER PARTY","chat.k.shot":"Foto tirada","l.chatNames":"Nome de quem comprou","chat.names.off":"Não mostrar","chat.names.on":"Mostrar","l.chatLang":"Idioma do chat","l.ignite":"Como a festa começa","ig.auto":"Automaticamente","ig.signal":"Com o meu sinal","l.igCap":"Prolongamento máximo da festa","ig.cap":"+{n} s","ig.pending":"A barra está cheia e aguarda o seu sinal. As mudanças na meta e no prolongamento máximo da festa passam a valer depois desta festa."},
-    de: {"l.goal":"pt, die es auslösen","l.free":"pt pro kostenlosem Foto","l.freeMax":"Kostenlose Fotos pro Zuschauer und Stream","freeMax.paidonly":"Keine","l.minBits":"Niedrigster Bits-Betrag für ein bezahltes Foto","l.paused":"Auslöser vorerst anhalten","cd":"Countdown vor dem Foto","cd.off":"Aus","cd.on":"An","cd.viewer":"Zuschauer entscheidet","l.cdSec":"Länge des Countdowns","cd.sec":"{n} s","cd.stale":"Der Countdown bleibt aus, bis das Overlay auf die neueste Version aktualisiert ist.","chat":"Chat-Hinweise zu Fotos","l.chatOn":"Hinweise im Chat","chat.off":"Aus","chat.on":"An","l.chatKinds":"Worüber","chat.k.cd":"3·2·1 beginnt","chat.k.party":"SHUTTER PARTY beginnt","chat.k.shot":"Foto gemacht","l.chatNames":"Name des Käufers","chat.names.off":"Nicht zeigen","chat.names.on":"Zeigen","l.chatLang":"Sprache im Chat","l.ignite":"So startet die Party","ig.auto":"Automatisch","ig.signal":"Auf mein Signal","l.igCap":"Maximale Partyverlängerung","ig.cap":"+{n} s","ig.pending":"Der Balken ist voll und wartet auf dein Signal. Änderungen am Ziel und an der maximalen Partyverlängerung gelten erst nach dieser Party."},
-    fr: {"l.goal":"pt nécessaires pour le déclencher","l.free":"pt ajoutés par photo gratuite","l.freeMax":"Photos gratuites par spectateur et par live","freeMax.paidonly":"Aucune","l.minBits":"Montant minimum de Bits pour une photo payante","l.paused":"Arrêter le déclencheur pour l instant","cd":"Compte à rebours avant la photo","cd.off":"Désactivé","cd.on":"Activé","cd.viewer":"Le spectateur choisit","l.cdSec":"Durée du compte à rebours","cd.sec":"{n} s","cd.stale":"Le compte à rebours reste désactivé tant que l'overlay n'est pas mis à jour vers la dernière version.","chat":"Avis de photo dans le chat","l.chatOn":"Avis dans le chat","chat.off":"Non","chat.on":"Oui","l.chatKinds":"Quoi signaler","chat.k.cd":"Début du 3·2·1","chat.k.party":"Début de la SHUTTER PARTY","chat.k.shot":"Photo prise","l.chatNames":"Nom de l'acheteur","chat.names.off":"Ne pas afficher","chat.names.on":"Afficher","l.chatLang":"Langue du chat","l.ignite":"Comment la fête démarre","ig.auto":"Automatiquement","ig.signal":"À mon signal","l.igCap":"Prolongation maximale de la fête","ig.cap":"+{n} s","ig.pending":"La barre est pleine et attend ton signal. Les changements d'objectif et de prolongation maximale de la fête s'appliquent après cette fête."},
-    it: {"l.goal":"pt necessari per farlo scattare","l.free":"pt aggiunti per ogni foto gratuita","l.freeMax":"Foto gratuite per spettatore, per diretta","freeMax.paidonly":"Nessuna","l.minBits":"Bits minimi per una foto a pagamento","l.paused":"Fermare l otturatore per ora","cd":"Conto alla rovescia prima della foto","cd.off":"Disattivato","cd.on":"Attivato","cd.viewer":"Decide lo spettatore","l.cdSec":"Durata del conto alla rovescia","cd.sec":"{n} s","cd.stale":"Il conto alla rovescia resta disattivato finché l'overlay non viene aggiornato all'ultima versione.","chat":"Avvisi delle foto in chat","l.chatOn":"Avvisi in chat","chat.off":"No","chat.on":"Sì","l.chatKinds":"Cosa avvisare","chat.k.cd":"Inizio del 3·2·1","chat.k.party":"Inizio della SHUTTER PARTY","chat.k.shot":"Foto scattata","l.chatNames":"Nome di chi compra","chat.names.off":"Non mostrare","chat.names.on":"Mostra","l.chatLang":"Lingua della chat","l.ignite":"Come parte la festa","ig.auto":"Automaticamente","ig.signal":"Al mio segnale","l.igCap":"Prolungamento massimo della festa","ig.cap":"+{n} s","ig.pending":"La barra è piena e aspetta il tuo segnale. Le modifiche all'obiettivo e al prolungamento massimo della festa valgono dopo questa festa."},
-    ko: {"l.goal":"발동에 필요한 pt","l.free":"무료 촬영 1회당 올라가는 pt","l.freeMax":"방송 1회당 시청자 1명이 무료로 찍을 수 있는 횟수","freeMax.paidonly":"없음","l.minBits":"유료 촬영의 최소 Bits","l.paused":"지금은 셔터를 멈추기","cd":"찍기 전 카운트다운","cd.off":"끄기","cd.on":"켜기","cd.viewer":"시청자가 결정","l.cdSec":"카운트다운 길이","cd.sec":"{n}초","cd.stale":"오버레이를 최신 버전으로 업데이트할 때까지 카운트다운 기능은 꺼집니다.","chat":"촬영을 채팅으로 알림","l.chatOn":"채팅 알림","chat.off":"끔","chat.on":"켬","l.chatKinds":"알릴 내용","chat.k.cd":"3·2·1 시작","chat.k.party":"SHUTTER PARTY 시작","chat.k.shot":"촬영 후","l.chatNames":"찍은 사람의 이름","chat.names.off":"표시 안 함","chat.names.on":"표시","l.chatLang":"채팅 언어","l.ignite":"파티를 시작하는 방법","ig.auto":"자동","ig.signal":"내 신호로","l.igCap":"파티 연장 상한","ig.cap":"+{n}초","ig.pending":"지금 바가 가득 차서 신호를 기다리고 있습니다. 목표와 파티 연장 상한의 변경은 이번 파티가 끝난 뒤부터 적용됩니다."},
-    zh: {"l.goal":"触发所需的 pt","l.free":"免费拍摄增加的 pt","l.freeMax":"每场直播每位观众的免费拍摄次数","freeMax.paidonly":"无","l.minBits":"付费拍摄的最低 Bits","l.paused":"暂时停止快门","cd":"拍摄前倒计时","cd.off":"关","cd.on":"开","cd.viewer":"由观众决定","l.cdSec":"倒计时长度","cd.sec":"{n} 秒","cd.stale":"在把叠加层更新到最新版本之前，倒计时功能不会生效。","chat":"拍照的聊天提醒","l.chatOn":"聊天提醒","chat.off":"关","chat.on":"开","l.chatKinds":"提醒内容","chat.k.cd":"3·2·1 开始","chat.k.party":"SHUTTER PARTY 开始","chat.k.shot":"拍照之后","l.chatNames":"拍照者的名字","chat.names.off":"不显示","chat.names.on":"显示","l.chatLang":"聊天语言","l.ignite":"派对怎样开始","ig.auto":"自动","ig.signal":"由我发信号","l.igCap":"延长上限","ig.cap":"+{n} 秒","ig.pending":"进度条现在已满，正在等待你的信号。对目标和延长上限的修改会在这次派对之后生效。"},
-    ru: {"l.goal":"Сколько pt запускает событие","l.free":"pt за бесплатный снимок","l.freeMax":"Бесплатных снимков на зрителя за трансляцию","freeMax.paidonly":"Нет","l.minBits":"Минимум Bits за платный снимок","l.paused":"Пока остановить затвор","cd":"Обратный отсчёт перед снимком","cd.off":"Выкл.","cd.on":"Вкл.","cd.viewer":"Решает зритель","l.cdSec":"Длительность отсчёта","cd.sec":"{n} с","cd.stale":"Обратный отсчёт не будет работать, пока оверлей не обновлён до последней версии.","chat":"Уведомления о фото в чате","l.chatOn":"Уведомления в чате","chat.off":"Выкл","chat.on":"Вкл","l.chatKinds":"О чём сообщать","chat.k.cd":"Начало 3·2·1","chat.k.party":"Начало SHUTTER PARTY","chat.k.shot":"Фото сделано","l.chatNames":"Имя покупателя","chat.names.off":"Не показывать","chat.names.on":"Показывать","l.chatLang":"Язык чата","l.ignite":"Как начинается пати","ig.auto":"Автоматически","ig.signal":"По моему сигналу","l.igCap":"Максимальное продление","ig.cap":"+{n} с","ig.pending":"Шкала заполнена и ждёт вашего сигнала. Изменения цели и максимального продления вступят в силу после этой пати."},
-    pl: {"l.goal":"Ile pt uruchamia zdarzenie","l.free":"pt dodawane przez darmowe zdjęcie","l.freeMax":"Darmowe zdjęcia na widza, na transmisję","freeMax.paidonly":"Brak","l.minBits":"Minimalna liczba Bits dla płatnego zdjęcia","l.paused":"Na razie zatrzymaj migawkę","cd":"Odliczanie przed zdjęciem","cd.off":"Wył.","cd.on":"Wł.","cd.viewer":"Decyduje widz","l.cdSec":"Długość odliczania","cd.sec":"{n} s","cd.stale":"Odliczanie pozostanie wyłączone, dopóki nakładka nie zostanie zaktualizowana do najnowszej wersji.","chat":"Powiadomienia o zdjęciach na czacie","l.chatOn":"Powiadomienia na czacie","chat.off":"Wył.","chat.on":"Wł.","l.chatKinds":"O czym","chat.k.cd":"Start 3·2·1","chat.k.party":"Start SHUTTER PARTY","chat.k.shot":"Zdjęcie zrobione","l.chatNames":"Nazwa kupującego","chat.names.off":"Nie pokazuj","chat.names.on":"Pokazuj","l.chatLang":"Język czatu","l.ignite":"Jak zaczyna się impreza","ig.auto":"Automatycznie","ig.signal":"Na mój sygnał","l.igCap":"Maksymalne przedłużenie imprezy","ig.cap":"+{n} s","ig.pending":"Pasek jest pełny i czeka na Twój sygnał. Zmiany celu i maksymalnego przedłużenia imprezy zaczną działać po tej imprezie."},
-    tr: {"l.goal":"Başlatmak için gereken pt","l.free":"ücretsiz bir çekimin eklediği pt","l.freeMax":"Yayın başına izleyici başına ücretsiz çekim","freeMax.paidonly":"Yok","l.minBits":"Ücretli çekim için en düşük Bits","l.paused":"Şimdilik deklanşörü durdur","cd":"Çekimden önce geri sayım","cd.off":"Kapalı","cd.on":"Açık","cd.viewer":"İzleyici karar verir","l.cdSec":"Geri sayım süresi","cd.sec":"{n} sn","cd.stale":"Yayın katmanı en son sürüme güncellenene kadar geri sayım özelliği kapalı kalır.","chat":"Fotoğrafları sohbette bildir","l.chatOn":"Sohbet bildirimleri","chat.off":"Kapalı","chat.on":"Açık","l.chatKinds":"Neler bildirilsin","chat.k.cd":"3·2·1 başlıyor","chat.k.party":"SHUTTER PARTY başlıyor","chat.k.shot":"Fotoğraf çekildi","l.chatNames":"Satın alanın adı","chat.names.off":"Gösterme","chat.names.on":"Göster","l.chatLang":"Sohbet dili","l.ignite":"Parti nasıl başlar","ig.auto":"Otomatik","ig.signal":"Benim işaretimle","l.igCap":"En uzun parti uzatması","ig.cap":"+{n} sn","ig.pending":"Çubuk dolu ve işaretinizi bekliyor. Hedef ve en uzun parti uzatması değişiklikleri bu partiden sonra geçerli olur."},
+    ja: {"l.goal":"発動に必要な pt","l.free":"無料の撮影が進める pt","l.freeMax":"1 配信で 1 人が無料で撮れる回数","freeMax.paidonly":"なし","l.minBits":"有料の撮影の最低 Bits","l.paused":"いまはシャッターを止める","cd":"撮る前のカウントダウン","cd.off":"オフ","cd.on":"オン","cd.viewer":"視聴者が決める","l.cdSec":"カウントダウンの長さ","cd.sec":"{n} 秒","cd.stale":"オーバーレイを最新版に更新するまではカウントダウン機能は無効になります","chat":"撮影をチャットで通知","l.chatOn":"チャットで知らせる","chat.off":"オフ","chat.on":"オン","l.chatKinds":"通知内容","chat.k.cd":"カウントダウン","chat.k.party":"SHUTTER PARTY の開始","chat.k.shot":"撮影のあと","l.chatNames":"Bits で撮った人の名前","chat.names.off":"出さない","chat.names.on":"出す","l.chatLang":"チャットの言語","l.ignite":"パーティの始め方","ig.auto":"自動","ig.signal":"配信者の合図","l.igCap":"延長の上限","ig.cap":"+{n} 秒","ig.pending":"いまバーが満タンで、合図を待っています。ゴールと延長の上限の変更は、このパーティのあとから効きます。","saved":"保存しました。次の撮影から反映されます","err.min":"{n} 以上にしてください","err.range":"{a} から {b} のあいだにしてください","ig.stale":"オーバーレイを最新版に更新するまで、合図で始める設定は選べません","ig.noOverlay":"保存しました。オーバーレイがつながっていないので、最新版かどうかは確かめられていません。"},
+    en: {"l.goal":"pt needed to set it off","l.free":"pt added per free photo","l.freeMax":"Free photographs per viewer, per broadcast","freeMax.paidonly":"None","l.minBits":"Lowest amount of Bits for a paid photograph","l.paused":"Stop the shutter for now","cd":"Countdown before the photo","cd.off":"Off","cd.on":"On","cd.viewer":"Viewer decides","l.cdSec":"Countdown length","cd.sec":"{n} sec","cd.stale":"The countdown stays off until the overlay is updated to the latest version.","chat":"Chat notices for photos","l.chatOn":"Chat notices","chat.off":"Off","chat.on":"On","l.chatKinds":"Notices to send","chat.k.cd":"Countdown","chat.k.party":"SHUTTER PARTY starting","chat.k.shot":"After the photo","l.chatNames":"Name of viewers who used Bits","chat.names.off":"Don't show","chat.names.on":"Show","l.chatLang":"Chat language","l.ignite":"How the party starts","ig.auto":"Automatically","ig.signal":"On my signal","l.igCap":"Longest party extension","ig.cap":"+{n} sec","ig.pending":"The bar is full and waiting for your signal. Changes to the goal and the longest party extension take effect after this party.","saved":"Saved. It takes effect from the next photo","err.min":"Use {n} or more","err.range":"Use a number from {a} to {b}","ig.stale":"You can't select the option to start on your signal until the overlay is updated to the latest version.","ig.noOverlay":"Saved. No overlay is connected, so we couldn't verify that it's up to date."},
+    es: {"l.goal":"pt necesarios para activarlo","l.free":"pt que suma una foto gratis","l.freeMax":"Fotos gratis por espectador y directo","freeMax.paidonly":"Ninguna","l.minBits":"Mínimo de Bits para una foto de pago","l.paused":"Detener el obturador por ahora","cd":"Cuenta atrás antes de la foto","cd.off":"Desactivada","cd.on":"Activada","cd.viewer":"Decide el espectador","l.cdSec":"Duración de la cuenta atrás","cd.sec":"{n} s","cd.stale":"La cuenta atrás seguirá desactivada hasta que actualices el overlay a la última versión.","chat":"Avisos de fotos en el chat","l.chatOn":"Avisos en el chat","chat.off":"No","chat.on":"Sí","l.chatKinds":"Qué avisar","chat.k.cd":"Empieza el 3·2·1","chat.k.party":"Empieza la SHUTTER PARTY","chat.k.shot":"Foto tomada","l.chatNames":"Nombre de quien compra","chat.names.off":"No mostrar","chat.names.on":"Mostrar","l.chatLang":"Idioma del chat","l.ignite":"Cómo empieza la fiesta","ig.auto":"Automáticamente","ig.signal":"Con mi señal","l.igCap":"Prolongación máxima de la fiesta","ig.cap":"+{n} s","ig.pending":"La barra está llena y espera tu señal. Los cambios en la meta y en la prolongación máxima de la fiesta se aplican después de esta fiesta.","saved":"Guardado. Se aplica a partir de la próxima foto","err.min":"Usa {n} o más","err.range":"Usa un número entre {a} y {b}","ig.stale":"No se puede elegir empezar con tu señal hasta que actualices el overlay a la última versión.","ig.noOverlay":"Guardado. No hay ningún overlay conectado, así que no se pudo comprobar que el tuyo sea la última versión."},
+    pt: {"l.goal":"pt necessários para disparar","l.free":"pt que uma foto grátis soma","l.freeMax":"Fotos grátis por espectador, por live","freeMax.paidonly":"Nenhuma","l.minBits":"Mínimo de Bits para uma foto paga","l.paused":"Parar o obturador por agora","cd":"Contagem regressiva antes da foto","cd.off":"Desligada","cd.on":"Ligada","cd.viewer":"O espectador decide","l.cdSec":"Duração da contagem regressiva","cd.sec":"{n} s","cd.stale":"A contagem regressiva fica desligada até o overlay ser atualizado para a versão mais recente.","chat":"Avisos de fotos no chat","l.chatOn":"Avisos no chat","chat.off":"Não","chat.on":"Sim","l.chatKinds":"O que avisar","chat.k.cd":"Início do 3·2·1","chat.k.party":"Início da SHUTTER PARTY","chat.k.shot":"Foto tirada","l.chatNames":"Nome de quem comprou","chat.names.off":"Não mostrar","chat.names.on":"Mostrar","l.chatLang":"Idioma do chat","l.ignite":"Como a festa começa","ig.auto":"Automaticamente","ig.signal":"Com o meu sinal","l.igCap":"Prolongamento máximo da festa","ig.cap":"+{n} s","ig.pending":"A barra está cheia e aguarda o seu sinal. As mudanças na meta e no prolongamento máximo da festa passam a valer depois desta festa.","saved":"Salvo. Vale a partir da próxima foto","err.min":"Use {n} ou mais","err.range":"Use um número entre {a} e {b}","ig.stale":"Não é possível escolher começar com o seu sinal até o overlay ser atualizado para a versão mais recente.","ig.noOverlay":"Salvo. Nenhum overlay está conectado, então não foi possível verificar se o seu é a versão mais recente."},
+    de: {"l.goal":"pt, die es auslösen","l.free":"pt pro kostenlosem Foto","l.freeMax":"Kostenlose Fotos pro Zuschauer und Stream","freeMax.paidonly":"Keine","l.minBits":"Niedrigster Bits-Betrag für ein bezahltes Foto","l.paused":"Auslöser vorerst anhalten","cd":"Countdown vor dem Foto","cd.off":"Aus","cd.on":"An","cd.viewer":"Zuschauer entscheidet","l.cdSec":"Länge des Countdowns","cd.sec":"{n} s","cd.stale":"Der Countdown bleibt aus, bis das Overlay auf die neueste Version aktualisiert ist.","chat":"Chat-Hinweise zu Fotos","l.chatOn":"Hinweise im Chat","chat.off":"Aus","chat.on":"An","l.chatKinds":"Worüber","chat.k.cd":"3·2·1 beginnt","chat.k.party":"SHUTTER PARTY beginnt","chat.k.shot":"Foto gemacht","l.chatNames":"Name des Käufers","chat.names.off":"Nicht zeigen","chat.names.on":"Zeigen","l.chatLang":"Sprache im Chat","l.ignite":"So startet die Party","ig.auto":"Automatisch","ig.signal":"Auf mein Signal","l.igCap":"Maximale Partyverlängerung","ig.cap":"+{n} s","ig.pending":"Der Balken ist voll und wartet auf dein Signal. Änderungen am Ziel und an der maximalen Partyverlängerung gelten erst nach dieser Party.","saved":"Gespeichert. Gilt ab dem nächsten Foto","err.min":"Mindestens {n}","err.range":"Eine Zahl zwischen {a} und {b}","ig.stale":"Der Start auf dein Signal lässt sich erst wählen, wenn das Overlay auf die neueste Version aktualisiert ist.","ig.noOverlay":"Gespeichert. Es ist kein Overlay verbunden, daher konnte nicht geprüft werden, ob es auf dem neuesten Stand ist."},
+    fr: {"l.goal":"pt nécessaires pour le déclencher","l.free":"pt ajoutés par photo gratuite","l.freeMax":"Photos gratuites par spectateur et par live","freeMax.paidonly":"Aucune","l.minBits":"Montant minimum de Bits pour une photo payante","l.paused":"Arrêter le déclencheur pour l instant","cd":"Compte à rebours avant la photo","cd.off":"Désactivé","cd.on":"Activé","cd.viewer":"Le spectateur choisit","l.cdSec":"Durée du compte à rebours","cd.sec":"{n} s","cd.stale":"Le compte à rebours reste désactivé tant que l'overlay n'est pas mis à jour vers la dernière version.","chat":"Avis de photo dans le chat","l.chatOn":"Avis dans le chat","chat.off":"Non","chat.on":"Oui","l.chatKinds":"Quoi signaler","chat.k.cd":"Début du 3·2·1","chat.k.party":"Début de la SHUTTER PARTY","chat.k.shot":"Photo prise","l.chatNames":"Nom de l'acheteur","chat.names.off":"Ne pas afficher","chat.names.on":"Afficher","l.chatLang":"Langue du chat","l.ignite":"Comment la fête démarre","ig.auto":"Automatiquement","ig.signal":"À mon signal","l.igCap":"Prolongation maximale de la fête","ig.cap":"+{n} s","ig.pending":"La barre est pleine et attend ton signal. Les changements d'objectif et de prolongation maximale de la fête s'appliquent après cette fête.","saved":"Enregistré. Effectif dès la prochaine photo","err.min":"Au moins {n}","err.range":"Un nombre entre {a} et {b}","ig.stale":"Le démarrage à ton signal ne peut pas être choisi tant que l'overlay n'est pas mis à jour vers la dernière version.","ig.noOverlay":"Enregistré. Aucun overlay n'est connecté, il n'a donc pas été possible de vérifier qu'il est à jour."},
+    it: {"l.goal":"pt necessari per farlo scattare","l.free":"pt aggiunti per ogni foto gratuita","l.freeMax":"Foto gratuite per spettatore, per diretta","freeMax.paidonly":"Nessuna","l.minBits":"Bits minimi per una foto a pagamento","l.paused":"Fermare l otturatore per ora","cd":"Conto alla rovescia prima della foto","cd.off":"Disattivato","cd.on":"Attivato","cd.viewer":"Decide lo spettatore","l.cdSec":"Durata del conto alla rovescia","cd.sec":"{n} s","cd.stale":"Il conto alla rovescia resta disattivato finché l'overlay non viene aggiornato all'ultima versione.","chat":"Avvisi delle foto in chat","l.chatOn":"Avvisi in chat","chat.off":"No","chat.on":"Sì","l.chatKinds":"Cosa avvisare","chat.k.cd":"Inizio del 3·2·1","chat.k.party":"Inizio della SHUTTER PARTY","chat.k.shot":"Foto scattata","l.chatNames":"Nome di chi compra","chat.names.off":"Non mostrare","chat.names.on":"Mostra","l.chatLang":"Lingua della chat","l.ignite":"Come parte la festa","ig.auto":"Automaticamente","ig.signal":"Al mio segnale","l.igCap":"Prolungamento massimo della festa","ig.cap":"+{n} s","ig.pending":"La barra è piena e aspetta il tuo segnale. Le modifiche all'obiettivo e al prolungamento massimo della festa valgono dopo questa festa.","saved":"Salvato. Vale dalla prossima foto","err.min":"Almeno {n}","err.range":"Un numero tra {a} e {b}","ig.stale":"Non puoi scegliere l'avvio al tuo segnale finché l'overlay non viene aggiornato all'ultima versione.","ig.noOverlay":"Salvato. Nessun overlay è connesso, quindi non è stato possibile verificare che sia aggiornato."},
+    ko: {"l.goal":"발동에 필요한 pt","l.free":"무료 촬영 1회당 올라가는 pt","l.freeMax":"방송 1회당 시청자 1명이 무료로 찍을 수 있는 횟수","freeMax.paidonly":"없음","l.minBits":"유료 촬영의 최소 Bits","l.paused":"지금은 셔터를 멈추기","cd":"찍기 전 카운트다운","cd.off":"끄기","cd.on":"켜기","cd.viewer":"시청자가 결정","l.cdSec":"카운트다운 길이","cd.sec":"{n}초","cd.stale":"오버레이를 최신 버전으로 업데이트할 때까지 카운트다운 기능은 꺼집니다.","chat":"촬영을 채팅으로 알림","l.chatOn":"채팅 알림","chat.off":"끔","chat.on":"켬","l.chatKinds":"알릴 내용","chat.k.cd":"3·2·1 시작","chat.k.party":"SHUTTER PARTY 시작","chat.k.shot":"촬영 후","l.chatNames":"찍은 사람의 이름","chat.names.off":"표시 안 함","chat.names.on":"표시","l.chatLang":"채팅 언어","l.ignite":"파티를 시작하는 방법","ig.auto":"자동","ig.signal":"내 신호로","l.igCap":"파티 연장 상한","ig.cap":"+{n}초","ig.pending":"지금 바가 가득 차서 신호를 기다리고 있습니다. 목표와 파티 연장 상한의 변경은 이번 파티가 끝난 뒤부터 적용됩니다.","saved":"저장했습니다. 다음 촬영부터 반영됩니다","err.min":"{n} 이상으로 해주세요","err.range":"{a} 에서 {b} 사이로 해주세요","ig.stale":"오버레이를 최신 버전으로 업데이트할 때까지는 신호로 시작하는 설정을 고를 수 없습니다.","ig.noOverlay":"저장했습니다. 연결된 오버레이가 없어서 최신 버전인지 확인하지 못했습니다."},
+    zh: {"l.goal":"触发所需的 pt","l.free":"免费拍摄增加的 pt","l.freeMax":"每场直播每位观众的免费拍摄次数","freeMax.paidonly":"无","l.minBits":"付费拍摄的最低 Bits","l.paused":"暂时停止快门","cd":"拍摄前倒计时","cd.off":"关","cd.on":"开","cd.viewer":"由观众决定","l.cdSec":"倒计时长度","cd.sec":"{n} 秒","cd.stale":"在把叠加层更新到最新版本之前，倒计时功能不会生效。","chat":"拍照的聊天提醒","l.chatOn":"聊天提醒","chat.off":"关","chat.on":"开","l.chatKinds":"提醒内容","chat.k.cd":"3·2·1 开始","chat.k.party":"SHUTTER PARTY 开始","chat.k.shot":"拍照之后","l.chatNames":"拍照者的名字","chat.names.off":"不显示","chat.names.on":"显示","l.chatLang":"聊天语言","l.ignite":"派对怎样开始","ig.auto":"自动","ig.signal":"由我发信号","l.igCap":"延长上限","ig.cap":"+{n} 秒","ig.pending":"进度条现在已满，正在等待你的信号。对目标和延长上限的修改会在这次派对之后生效。","saved":"已保存，从下一张照片开始生效","err.min":"请填 {n} 或以上","err.range":"请填 {a} 到 {b} 之间的数字","ig.stale":"在把叠加层更新到最新版本之前，无法选择由你发信号开始。","ig.noOverlay":"已保存。当前没有连接叠加层，因此无法确认它是不是最新版本。"},
+    ru: {"l.goal":"Сколько pt запускает событие","l.free":"pt за бесплатный снимок","l.freeMax":"Бесплатных снимков на зрителя за трансляцию","freeMax.paidonly":"Нет","l.minBits":"Минимум Bits за платный снимок","l.paused":"Пока остановить затвор","cd":"Обратный отсчёт перед снимком","cd.off":"Выкл.","cd.on":"Вкл.","cd.viewer":"Решает зритель","l.cdSec":"Длительность отсчёта","cd.sec":"{n} с","cd.stale":"Обратный отсчёт не будет работать, пока оверлей не обновлён до последней версии.","chat":"Уведомления о фото в чате","l.chatOn":"Уведомления в чате","chat.off":"Выкл","chat.on":"Вкл","l.chatKinds":"О чём сообщать","chat.k.cd":"Начало 3·2·1","chat.k.party":"Начало SHUTTER PARTY","chat.k.shot":"Фото сделано","l.chatNames":"Имя покупателя","chat.names.off":"Не показывать","chat.names.on":"Показывать","l.chatLang":"Язык чата","l.ignite":"Как начинается пати","ig.auto":"Автоматически","ig.signal":"По моему сигналу","l.igCap":"Максимальное продление","ig.cap":"+{n} с","ig.pending":"Шкала заполнена и ждёт вашего сигнала. Изменения цели и максимального продления вступят в силу после этой пати.","saved":"Сохранено. Действует со следующего снимка","err.min":"Не меньше {n}","err.range":"Число от {a} до {b}","ig.stale":"Запуск по вашему сигналу нельзя выбрать, пока оверлей не обновлён до последней версии.","ig.noOverlay":"Сохранено. Оверлей не подключён, поэтому не удалось проверить, что у вас последняя версия."},
+    pl: {"l.goal":"Ile pt uruchamia zdarzenie","l.free":"pt dodawane przez darmowe zdjęcie","l.freeMax":"Darmowe zdjęcia na widza, na transmisję","freeMax.paidonly":"Brak","l.minBits":"Minimalna liczba Bits dla płatnego zdjęcia","l.paused":"Na razie zatrzymaj migawkę","cd":"Odliczanie przed zdjęciem","cd.off":"Wył.","cd.on":"Wł.","cd.viewer":"Decyduje widz","l.cdSec":"Długość odliczania","cd.sec":"{n} s","cd.stale":"Odliczanie pozostanie wyłączone, dopóki nakładka nie zostanie zaktualizowana do najnowszej wersji.","chat":"Powiadomienia o zdjęciach na czacie","l.chatOn":"Powiadomienia na czacie","chat.off":"Wył.","chat.on":"Wł.","l.chatKinds":"O czym","chat.k.cd":"Start 3·2·1","chat.k.party":"Start SHUTTER PARTY","chat.k.shot":"Zdjęcie zrobione","l.chatNames":"Nazwa kupującego","chat.names.off":"Nie pokazuj","chat.names.on":"Pokazuj","l.chatLang":"Język czatu","l.ignite":"Jak zaczyna się impreza","ig.auto":"Automatycznie","ig.signal":"Na mój sygnał","l.igCap":"Maksymalne przedłużenie imprezy","ig.cap":"+{n} s","ig.pending":"Pasek jest pełny i czeka na Twój sygnał. Zmiany celu i maksymalnego przedłużenia imprezy zaczną działać po tej imprezie.","saved":"Zapisano. Obowiązuje od następnego zdjęcia","err.min":"Co najmniej {n}","err.range":"Liczba od {a} do {b}","ig.stale":"Startu na Twój sygnał nie można wybrać, dopóki nakładka nie zostanie zaktualizowana do najnowszej wersji.","ig.noOverlay":"Zapisano. Żadna nakładka nie jest połączona, więc nie udało się sprawdzić, czy jest aktualna."},
+    tr: {"l.goal":"Başlatmak için gereken pt","l.free":"ücretsiz bir çekimin eklediği pt","l.freeMax":"Yayın başına izleyici başına ücretsiz çekim","freeMax.paidonly":"Yok","l.minBits":"Ücretli çekim için en düşük Bits","l.paused":"Şimdilik deklanşörü durdur","cd":"Çekimden önce geri sayım","cd.off":"Kapalı","cd.on":"Açık","cd.viewer":"İzleyici karar verir","l.cdSec":"Geri sayım süresi","cd.sec":"{n} sn","cd.stale":"Yayın katmanı en son sürüme güncellenene kadar geri sayım özelliği kapalı kalır.","chat":"Fotoğrafları sohbette bildir","l.chatOn":"Sohbet bildirimleri","chat.off":"Kapalı","chat.on":"Açık","l.chatKinds":"Neler bildirilsin","chat.k.cd":"3·2·1 başlıyor","chat.k.party":"SHUTTER PARTY başlıyor","chat.k.shot":"Fotoğraf çekildi","l.chatNames":"Satın alanın adı","chat.names.off":"Gösterme","chat.names.on":"Göster","l.chatLang":"Sohbet dili","l.ignite":"Parti nasıl başlar","ig.auto":"Otomatik","ig.signal":"Benim işaretimle","l.igCap":"En uzun parti uzatması","ig.cap":"+{n} sn","ig.pending":"Çubuk dolu ve işaretinizi bekliyor. Hedef ve en uzun parti uzatması değişiklikleri bu partiden sonra geçerli olur.","saved":"Kaydedildi. Bir sonraki fotoğraftan itibaren geçerli","err.min":"{n} veya daha fazla","err.range":"{a} ile {b} arasında bir sayı","ig.stale":"Overlay en son sürüme güncellenene kadar işaretinizle başlatma seçilemez.","ig.noOverlay":"Kaydedildi. Bağlı bir overlay yok, bu yüzden güncel olup olmadığı doğrulanamadı."},
   };
   /* @end tw-labels */
   /* @generated tw-skus — src/shared/skus.json。手で書き換えない */
@@ -14240,8 +14479,10 @@
   /** What an answer's HTTP status means for this tab. */
   function twStatusOf(code) {
     if (code === 200) return "ok";
-    if (code === 404) return "old";       // an EBS from before /settings/view
     if (code === 401) return "cut";       // the pairing no longer opens anything
+    // Anything else, 404 included (an EBS from before /settings/view — only if
+    // this page shipped ahead of the EBS, or the EBS was rolled back), says the
+    // plain "couldn't read": the broadcaster can do nothing else about it (本人 2026-12-14).
     return "fail";
   }
 
@@ -14275,6 +14516,9 @@
 
   function readTwitchSettings() {
     var paired = !!(cfg.ebs && cfg.ch && cfg.ebsToken);
+    // A save under way answers with the settings itself; a read now could
+    // land after it and show what was there before.
+    if (twEdit.saving) return;
     if (!paired) { twState = { status: "unpaired", v: null, at: 0 }; renderTw(); return; }
     var mine = ++twAttempt;
     twState = { status: "reading", v: twState.v, at: twState.at };
@@ -14293,13 +14537,238 @@
       return { st: "fail", v: null };
     }).then(function (r) {
       if (mine !== twAttempt) return;
-      twState = { status: r.st, v: r.st === "ok" ? r.v : null, at: r.st === "ok" ? Date.now() : 0 };
+      var old = twState.v;
+      if (r.st === "ok") {
+        // A change in progress is kept, laid over what was just read (twRebase).
+        twEdit.draft = twEdit.draft && old ? twRebase(old, r.v, twEdit.draft) : twClone(r.v);
+        twState = { status: "ok", v: r.v, at: Date.now() };
+        twSayIt("");
+      } else if (twEdit.draft && old && twChanged(old, twEdit.draft).length) {
+        // Not read, while something is being changed: keep the last read under it.
+        twState = { status: "ok", v: old, at: twState.at };
+        twSayIt("tw." + r.st, "warn");
+      } else {
+        twEdit.draft = null;
+        twState = { status: r.st, v: null, at: 0 };
+      }
       if (r.st !== "ok") log(t("log.tw." + r.st), "warn");
       renderTw();
     });
   }
 
-  /* ---- drawing: the panel's controls, locked ---- */
+  /* ---- changing them (docs/twitch-settings-view-plan.md 段 3) ----
+
+     Once read, the values are editable at once — nothing is locked (本人
+     2026-12-14). The first "save" asks for a Twitch login (76-twitch-login.js,
+     loginWhy "edit"); the EBS answers a login of this channel's broadcaster
+     with a ticket good for ten minutes, kept quietly for the saves after it. The ticket lives in this variable
+     only — not in cfg, not in storage — so closing the page loses it.
+
+     The page edits a draft: a copy of what was read. What is sent is only
+     what differs from what was read, with the rev that came with it, so a
+     change made meanwhile on the Config panel is refused (409) rather than
+     written over. Reading again keeps what was changed here and takes the
+     rest from the new read (twRebase). */
+  var twEdit = { ticket: "", ebs: "", until: 0, draft: null, saving: false, resume: false };
+  /* What the tab last said under its head: a key of this page's dictionary,
+     or one of the Config panel's (twL), and how it reads. */
+  var twSayKey = "";
+  var twSayPanelKey = "";
+  var twSayCls = "";
+  var TW_GOAL_MIN = 500;            // the Config panel's own floor (config/index.html #goal)
+  var TW_GOAL_MAX = 1000000;        // the EBS's ceiling (MAX_GOAL)
+  var TW_FREE_MAX = [50, 20, 10, 5, 3, 2, 1];
+  var TW_MIN_BITS = [10, 100, 250, 500, 1000];
+  var TW_CHAT_KINDS = ["cd", "party", "shot"];
+
+  function twClone(v) { return v ? JSON.parse(JSON.stringify(v)) : null; }
+  function twInt(s) { s = String(s === undefined || s === null ? "" : s).trim(); return /^\d{1,9}$/.test(s) ? parseInt(s, 10) : NaN; }
+
+  /** Every setting as one flat list of comparable strings, keyed by the field it is shown in. */
+  function twParts(s) {
+    var p = {};
+    if (!s) return p;
+    var n = function (x) { var i = twInt(x); return isNaN(i) ? String(x === undefined ? "" : x).trim() : String(i); };
+    p.goal = n(s.goal);
+    p.freeWeight = n(s.freeWeight);
+    p.freeMax = s.paidOnly ? "none" : n(s.freeMax);
+    p.minBits = n(s.minBits);
+    p.paused = s.paused ? "1" : "0";
+    p.ignite = s.ignite === "signal" ? "signal" : "auto";
+    p.extendCapMs = n(s.extendCapMs || 0);
+    p.cdSeconds = n(s.cdSeconds);
+    TW_SKUS.forEach(function (item) { p["cd:" + item.sku] = twCdMode(s, item.sku); });
+    var c = s.chat || {};
+    p["chat.on"] = c.on ? "1" : "0";
+    p["chat.kinds"] = TW_CHAT_KINDS.filter(function (k) { return (c.kinds || []).indexOf(k) >= 0; }).join(",");
+    p["chat.names"] = c.names ? "1" : "0";
+    p["chat.lang"] = String(c.lang || "");
+    return p;
+  }
+
+  /** The fields the draft has changed, in the order they are shown. */
+  function twChanged(base, draft) {
+    if (!base || !draft) return [];
+    var a = twParts(base), b = twParts(draft);
+    return Object.keys(b).filter(function (k) { return a[k] !== b[k]; });
+  }
+
+  /** Copy one field from `from` onto `to`. */
+  function twCopyPart(to, from, id) {
+    if (id === "freeMax") { to.paidOnly = !!from.paidOnly; to.freeMax = from.freeMax; return; }
+    if (id.indexOf("cd:") === 0) {
+      var sku = id.slice(3);
+      to.countdown = to.countdown && typeof to.countdown === "object" ? to.countdown : {};
+      var m = twCdMode(from, sku);
+      if (m === "off") delete to.countdown[sku]; else to.countdown[sku] = m;
+      return;
+    }
+    if (id.indexOf("chat.") === 0) {
+      var k = id.slice(5);
+      to.chat = to.chat && typeof to.chat === "object" ? to.chat : {};
+      to.chat[k] = twClone((from.chat || {})[k]);
+      return;
+    }
+    to[id] = from[id];
+  }
+
+  /** A new read, with what the draft changed (against the old read) laid over it. */
+  function twRebase(oldBase, newBase, draft) {
+    var out = twClone(newBase);
+    if (!out || !draft) return out;
+    twChanged(oldBase, draft).forEach(function (id) { twCopyPart(out, draft, id); });
+    return out;
+  }
+
+  /** What is wrong with the two typed numbers: { goal, freeWeight } of [key, vars], or null each. */
+  function twProblems(draft) {
+    var out = { goal: null, freeWeight: null };
+    if (!draft) return out;
+    var g = twInt(draft.goal);
+    if (isNaN(g) || g > TW_GOAL_MAX) out.goal = ["err.range", { a: TW_GOAL_MIN, b: TW_GOAL_MAX.toLocaleString() }];
+    else if (g < TW_GOAL_MIN) out.goal = ["err.min", { n: TW_GOAL_MIN }];
+    var w = twInt(draft.freeWeight);
+    if (isNaN(w) || w > 10) out.freeWeight = ["err.range", { a: 0, b: 10 }];
+    return out;
+  }
+
+  /** The body of /settings/edit's `set`: the changed settings only, as the EBS takes them. */
+  function twPayload(base, draft) {
+    var set = {};
+    twChanged(base, draft).forEach(function (id) {
+      if (id === "goal" || id === "freeWeight" || id === "minBits" || id === "extendCapMs" || id === "cdSeconds") {
+        set[id] = twInt(draft[id]);
+      } else if (id === "freeMax") {
+        if (draft.paidOnly) set.paidOnly = true;
+        else { set.paidOnly = false; set.freeMax = twInt(draft.freeMax); }
+      } else if (id === "paused") {
+        set.paused = !!draft.paused;
+      } else if (id === "ignite") {
+        set.ignite = draft.ignite === "signal" ? "signal" : "auto";
+      } else if (id.indexOf("cd:") === 0) {
+        var cd = {};
+        TW_SKUS.forEach(function (item) { var m = twCdMode(draft, item.sku); if (m !== "off") cd[item.sku] = m; });
+        set.countdown = cd;
+      } else if (id.indexOf("chat.") === 0) {
+        var c = draft.chat || {};
+        set.chat = {
+          on: !!c.on,
+          kinds: TW_CHAT_KINDS.filter(function (k) { return (c.kinds || []).indexOf(k) >= 0; }),
+          names: !!c.names,
+          lang: String(c.lang || "en")
+        };
+      }
+    });
+    return set;
+  }
+
+  function twLive() { return !!twEdit.ticket && Date.now() < twEdit.until; }
+  function twEditing() { return !!twEdit.draft && !!twState.v; }
+
+  function twSayIt(k, cls) { twSayKey = k || ""; twSayPanelKey = ""; twSayCls = cls || ""; }
+  function twSayPanel(k, cls) { twSayKey = ""; twSayPanelKey = k || ""; twSayCls = cls || ""; }
+
+  /** The EBS said yes: good for ten minutes (less a margin for the clocks), kept
+      quietly so that saving again soon needs no second trip to Twitch. */
+  function twUnlocked(ticket, ttlMs) {
+    var ttl = typeof ttlMs === "number" && ttlMs > 0 && ttlMs <= 600000 ? ttlMs : 600000;
+    twEdit.ticket = ticket;
+    twEdit.ebs = loginEbs();
+    twEdit.until = Date.now() + ttl - 20000;
+    if (!twEdit.draft && twState.v) twEdit.draft = twClone(twState.v);
+    twSayIt("");
+    renderTw();
+    if (twEdit.resume) { twEdit.resume = false; twSave(); }
+  }
+
+  /** Back to what was read. */
+  function twCancelEdit() {
+    twEdit.draft = twClone(twState.v);
+    twEdit.resume = false;
+    twSayIt("");
+    renderTw();
+  }
+
+  function twSave() {
+    var v = twState.v, draft = twEdit.draft;
+    if (!v || !draft || twEdit.saving) return;
+    var bad = twProblems(draft);
+    if (bad.goal || bad.freeWeight) return;
+    var set = twPayload(v, draft);
+    if (!Object.keys(set).length) return;
+    // The ten minutes are over: one more login, and the save goes on after it.
+    if (!twLive()) { twEdit.resume = true; startLogin("edit"); return; }
+    twEdit.saving = true;
+    // What was sent, so that whatever is changed while the save is on the way
+    // is kept on top of its answer (twRebase) rather than dropped.
+    var sentDraft = twClone(draft);
+    // A read still on its way is from before this save: drop it.
+    twAttempt++;
+    if (twState.status === "reading") twState = { status: "ok", v: v, at: twState.at };
+    el.twAgain.disabled = true;
+    el.twAt.textContent = twState.at ? t("tw.readAt", { t: new Date(twState.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }) : "";
+    twSayIt("");
+    twHead();
+    // The ticket goes back only to the server that issued it (loginEbs, the
+    // same fixed address the login used), never to whatever cfg.ebs names: a
+    // link with ?ebs= must not be able to collect a ticket that can change
+    // this channel's settings.
+    var base = twEdit.ebs;
+    var sent = twEdit.ticket;
+    fetch(base + "/settings/edit?ch=" + encodeURIComponent(cfg.ch), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ ticket: sent, rev: String(v.rev || ""), set: set })
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (d) { return { status: res.status, d: d || {} }; });
+    }).catch(function () {
+      return { status: 0, d: {} };
+    }).then(function (r) {
+      twEdit.saving = false;
+      if (r.status === 200 && r.d && typeof r.d.goal !== "undefined") {
+        var nv = r.d;
+        nv.configUrl = v.configUrl;
+        var note = nv.igniteNote;
+        delete nv.igniteNote;
+        twState = { status: "ok", v: nv, at: Date.now() };
+        twEdit.draft = twRebase(sentDraft, nv, twEdit.draft);
+        if (note === "overlay_outdated") twSayPanel("ig.stale", "warn");
+        else if (note === "no_overlay") twSayPanel("ig.noOverlay", "warn");
+        else twSayPanel("saved", "ok");
+        log(t("log.tw.saved"), "ok");
+      } else if (r.status === 409) {
+        twSayIt("tw.edit.changed", "warn");
+      } else if (r.status === 401) {
+        if (twEdit.ticket === sent) twEdit.ticket = "";
+        twSayIt("tw.edit.again", "warn");
+      } else {
+        twSayIt("tw.edit.fail", "bad");
+      }
+      renderTw();
+    });
+  }
+
+  /* ---- drawing: the panel's controls, locked or live ---- */
 
   function twEl(tag, cls, text) {
     var e = document.createElement(tag);
@@ -14307,28 +14776,72 @@
     if (text !== undefined && text !== null) e.textContent = String(text);
     return e;
   }
-  function twSeg(options, chosen) {
+  /** A row of choices. With `pick`, buttons; without, the same look, inert. */
+  function twSeg(options, chosen, pick, key) {
     var g = twEl("div", "twSeg");
     options.forEach(function (o) {
-      var s = twEl("span", o.v === chosen ? "on" : "", o.label);
-      g.appendChild(s);
+      var on = o.v === chosen;
+      if (!pick) { g.appendChild(twEl("span", on ? "on" : "", o.label)); return; }
+      var b = twEl("button", on ? "on" : "", o.label);
+      b.type = "button";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.setAttribute("data-k", key + ":" + o.v);
+      b.addEventListener("click", function () { pick(o.v); });
+      g.appendChild(b);
     });
     return g;
   }
-  function twCheck(label, on) {
-    var c = twEl("span", "twChk" + (on ? " on" : ""));
+  function twCheck(label, on, toggle, key) {
+    var c = twEl(toggle ? "button" : "span", "twChk" + (on ? " on" : ""));
     c.appendChild(twEl("i", "", on ? "✓" : ""));
     c.appendChild(document.createTextNode(label));
+    if (toggle) {
+      c.type = "button";
+      c.setAttribute("role", "checkbox");
+      c.setAttribute("aria-checked", on ? "true" : "false");
+      c.setAttribute("data-k", key);
+      c.addEventListener("click", toggle);
+    }
     return c;
   }
   function twVal(text) { return twEl("span", "twVal", text); }
-  function twField(label, control, sub) {
+  function twNum(key, value, label) {
+    var i = twEl("input", "twIn");
+    i.type = "text";
+    i.inputMode = "numeric";
+    i.value = String(value === undefined || value === null ? "" : value);
+    i.setAttribute("data-k", key);
+    i.setAttribute("aria-label", label);
+    i.addEventListener("input", function () { twEdit.draft[key] = i.value; twMarks(); });
+    return i;
+  }
+  function twSel(key, options, chosen, pick, label) {
+    var s = twEl("select", "twIn");
+    s.setAttribute("data-k", key);
+    s.setAttribute("aria-label", label);
+    options.forEach(function (o) {
+      var op = twEl("option", "", o.label);
+      op.value = String(o.v);
+      if (String(o.v) === String(chosen)) op.selected = true;
+      s.appendChild(op);
+    });
+    s.addEventListener("change", function () { pick(s.value); twMarks(); });
+    return s;
+  }
+  function twField(label, control, sub, id) {
     var f = twEl("div", "twFld");
+    if (id) f.setAttribute("data-f", id);
     f.appendChild(twEl("span", "twLab", label));
     var box = twEl("div", "twCtl");
     box.appendChild(control);
     f.appendChild(box);
     if (sub) f.appendChild(twEl("span", "twSub", sub));
+    if (id === "goal" || id === "freeWeight") {
+      var err = twEl("span", "twErr");
+      err.setAttribute("data-err", id);
+      err.hidden = true;
+      f.appendChild(err);
+    }
     return f;
   }
   function twCard(title) {
@@ -14358,9 +14871,47 @@
   /** "—" where a value would be, for the list shown before there is one. */
   function twOr(v, f) { return v ? f(v) : "—"; }
 
-  function renderTw() {
+  /** The marks on changed fields, the two typed numbers' errors and the save row — without redrawing the inputs. */
+  function twMarks() {
+    var live = twEditing();
+    var changed = live ? twChanged(twState.v, twEdit.draft) : [];
+    Array.prototype.forEach.call(el.twBody.querySelectorAll("[data-f]"), function (f) {
+      f.classList.toggle("chg", changed.indexOf(f.getAttribute("data-f")) >= 0);
+    });
+    var bad = twProblems(live ? twEdit.draft : null);
+    Array.prototype.forEach.call(el.twBody.querySelectorAll("[data-err]"), function (e) {
+      var p = bad[e.getAttribute("data-err")];
+      e.hidden = !p;
+      e.textContent = p ? twL(p[0], p[1]) : "";
+    });
+    // The save row only while there is something to save (or a save under way).
+    var logging = loginWhy === "edit" && loginState !== "idle";
+    el.twSave.hidden = !live || !(changed.length || twEdit.saving || logging);
+    el.twSaveN.textContent = changed.length ? t("tw.edit.n", { n: changed.length }) : "";
+    el.twCancel.textContent = t("tw.edit.cancel");
+    el.twSaveGo.textContent = t(twEdit.saving ? "tw.edit.saving" : twLive() ? "tw.edit.save" : "tw.edit.saveAgain");
+    el.twSaveGo.disabled = !changed.length || !!bad.goal || !!bad.freeWeight || twEdit.saving || logging;
+  }
+
+  /** The head of the tab: the way to Twitch, what was last said. */
+  function twHead() {
     var v = twState.v;
-    var sum = twSummary(v);
+    var open = twConfigHref(v, LOGIN_CLIENT_ID);
+    el.twOpen.href = open.href;
+    // With the values editable here, the way to Twitch steps down to a link.
+    el.twOpen.className = "twOpen" + (v ? " link" : "");
+    el.twOpenHint.hidden = open.direct;
+    el.twSay.hidden = !twSayKey && !twSayPanelKey;
+    el.twSay.className = "twSay" + (twSayCls ? " " + twSayCls : "");
+    el.twSay.textContent = twSayKey ? t(twSayKey) : twSayPanelKey ? twL(twSayPanelKey) : "";
+    twMarks();
+  }
+
+  function renderTw() {
+    var live = twEditing();
+    var base = twState.v;
+    var v = live ? twEdit.draft : base;
+    var sum = twSummary(base);
     // The rail: the goal, or that the shutter is stopped. Nothing until read.
     var railText = sum.rail === "paused" ? t("tw.rail.paused")
       : sum.rail === "goal" ? t("tw.rail.goal", { n: sum.goal.toLocaleString() })
@@ -14368,41 +14919,55 @@
     setRailState("rTwSt", railText, false);
     $("rTwSt").setAttribute("data-warn", sum.cd === "stale" ? "1" : "0");
 
-    var open = twConfigHref(v, LOGIN_CLIENT_ID);
-    el.twOpen.href = open.href;
-    el.twOpenHint.hidden = open.direct;
     el.twAt.textContent = twState.status === "reading" ? t("tw.reading")
       : twState.at ? t("tw.readAt", { t: new Date(twState.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) })
       : "";
-    el.twAgain.disabled = twState.status === "reading" || twState.status === "unpaired";
-    var why = { unpaired: "tw.unpaired", old: "tw.old", cut: "tw.cut", fail: "tw.fail" }[twState.status];
-    el.twWhy.hidden = !why || !!v;
+    el.twAgain.disabled = twState.status === "reading" || twState.status === "unpaired" || twEdit.saving;
+    var why = { unpaired: "tw.unpaired", cut: "tw.cut", fail: "tw.fail" }[twState.status];
+    el.twWhy.hidden = !why || !!base;
     el.twWhy.textContent = why ? t(why) : "";
+
+    // Where the focus was, so a redraw after a press leaves it on the same control.
+    var had = document.activeElement && el.twBody.contains(document.activeElement)
+      ? document.activeElement.getAttribute("data-k") : null;
 
     var body = el.twBody;
     while (body.firstChild) body.removeChild(body.firstChild);
+    var d = twEdit.draft;
+    var set = function (k, val) { return function () { d[k] = val; renderTw(); }; };
 
     // SHUTTER PARTY
     var party = twCard("SHUTTER PARTY");
-    party.appendChild(twField(twL("l.goal"), twVal(twOr(v, function (x) { return Number(x.goal).toLocaleString(); }))));
-    party.appendChild(twField(twL("l.free"), twVal(twOr(v, function (x) { return x.freeWeight; }))));
-    party.appendChild(twField(twL("l.freeMax"), twVal(twOr(v, function (x) { return x.paidOnly ? twL("freeMax.paidonly") : x.freeMax; }))));
-    party.appendChild(twField(twL("l.minBits"), twVal(twOr(v, function (x) { return x.minBits; })),
-      v && Number(v.minBits) === 10 ? t("tw.minAll") : ""));
-    party.appendChild(twField("", twCheck(twL("l.paused"), !!(v && v.paused))));
+    party.appendChild(twField(twL("l.goal"),
+      live ? twNum("goal", d.goal, twL("l.goal")) : twVal(twOr(v, function (x) { return Number(x.goal).toLocaleString(); })), "", "goal"));
+    party.appendChild(twField(twL("l.free"),
+      live ? twNum("freeWeight", d.freeWeight, twL("l.free")) : twVal(twOr(v, function (x) { return x.freeWeight; })), "", "freeWeight"));
+    party.appendChild(twField(twL("l.freeMax"), live
+      ? twSel("freeMax", TW_FREE_MAX.map(function (n) { return { v: n, label: n }; }).concat([{ v: "none", label: twL("freeMax.paidonly") }]),
+          d.paidOnly ? "none" : d.freeMax,
+          function (val) { if (val === "none") d.paidOnly = true; else { d.paidOnly = false; d.freeMax = twInt(val); } }, twL("l.freeMax"))
+      : twVal(twOr(v, function (x) { return x.paidOnly ? twL("freeMax.paidonly") : x.freeMax; })), "", "freeMax"));
+    party.appendChild(twField(twL("l.minBits"), live
+      ? twSel("minBits", TW_MIN_BITS.map(function (n) { return { v: n, label: n }; }), d.minBits,
+          function (val) { d.minBits = twInt(val); }, twL("l.minBits"))
+      : twVal(twOr(v, function (x) { return x.minBits; })),
+      v && Number(v.minBits) === 10 ? t("tw.minAll") : "", "minBits"));
+    party.appendChild(twField("", twCheck(twL("l.paused"), !!(v && v.paused),
+      live ? function () { d.paused = !d.paused; renderTw(); } : null, "paused"), "", "paused"));
     var ig = v && v.ignite === "signal" ? "signal" : v ? "auto" : "";
-    party.appendChild(twField(twL("l.ignite"), twSeg([{ v: "auto", label: twL("ig.auto") }, { v: "signal", label: twL("ig.signal") }], ig)));
+    party.appendChild(twField(twL("l.ignite"), twSeg([{ v: "auto", label: twL("ig.auto") }, { v: "signal", label: twL("ig.signal") }], ig,
+      live ? function (x) { d.ignite = x; renderTw(); } : null, "ignite"), "", "ignite"));
     if (ig === "signal") {
       party.appendChild(twField(twL("l.igCap"), twSeg(TW_CAPS.map(function (ms) {
         return { v: ms, label: twL("ig.cap", { n: ms / 1000 }) };
-      }), Number(v.extendCapMs) || 0)));
+      }), Number(v.extendCapMs) || 0, live ? function (x) { d.extendCapMs = x; renderTw(); } : null, "extendCapMs"), "", "extendCapMs"));
     }
-    if (v && v.pending) party.appendChild(twEl("p", "note", twL("ig.pending")));
+    if (base && base.pending) party.appendChild(twEl("p", "note", twL("ig.pending")));
     body.appendChild(party);
 
     // The 3·2·1
     var cd = twCard(twL("cd"));
-    if (v) {
+    if (base) {
       var line = twEl("div", "twStatus" + (sum.cd === "stale" ? " warn" : sum.cd === "none" ? " idle" : ""));
       line.appendChild(twEl("span", "twDot"));
       line.appendChild(twEl("span", "", sum.cd === "stale" ? twL("cd.stale") : t(sum.cd === "ready" ? "tw.cd.ready" : "tw.cd.none")));
@@ -14412,32 +14977,57 @@
     TW_SKUS.forEach(function (item) {
       var mode = v ? twCdMode(v, item.sku) : "";
       var row = twEl("div", "twRow");
+      row.setAttribute("data-f", "cd:" + item.sku);
       row.appendChild(twStrip(item, mode || "off"));
-      row.appendChild(twSeg([{ v: "off", label: twL("cd.off") }, { v: "on", label: twL("cd.on") }, { v: "viewer", label: twL("cd.viewer") }], mode));
+      row.appendChild(twSeg([{ v: "off", label: twL("cd.off") }, { v: "on", label: twL("cd.on") }, { v: "viewer", label: twL("cd.viewer") }], mode,
+        live ? function (x) {
+          d.countdown = d.countdown && typeof d.countdown === "object" ? d.countdown : {};
+          if (x === "off") delete d.countdown[item.sku]; else d.countdown[item.sku] = x;
+          renderTw();
+        } : null, "cd:" + item.sku));
       rows.appendChild(row);
     });
     cd.appendChild(rows);
     var secs = v ? Number(v.cdSeconds) || 5 : 0;
-    cd.appendChild(twField(twL("l.cdSec"), twSeg([3, 5].map(function (n) { return { v: n, label: twL("cd.sec", { n: n }) }; }), secs)));
+    cd.appendChild(twField(twL("l.cdSec"), twSeg([3, 5].map(function (n) { return { v: n, label: twL("cd.sec", { n: n }) }; }), secs,
+      live ? function (x) { d.cdSeconds = x; renderTw(); } : null, "cdSeconds"), "", "cdSeconds"));
     // Known here, not asked of the EBS: this OBS's own outdoor setting.
     if (String(cfg.irlCd) === "1") cd.appendChild(twEl("p", "twIrl", t("tw.irlCd")));
     body.appendChild(cd);
 
     // Chat notices
     var chat = v && v.chat ? v.chat : null;
+    var dc = live ? (d.chat = d.chat && typeof d.chat === "object" ? d.chat : { on: false, kinds: [], names: false, lang: "en" }) : null;
     var notes = twCard(twL("chat"));
     notes.appendChild(twField(twL("l.chatOn"),
-      twSeg([{ v: "off", label: twL("chat.off") }, { v: "on", label: twL("chat.on") }], chat ? (chat.on ? "on" : "off") : ""),
-      chat && chat.on && v.chatAsBroadcaster ? t("tw.chatAs") : ""));
+      twSeg([{ v: "off", label: twL("chat.off") }, { v: "on", label: twL("chat.on") }], chat ? (chat.on ? "on" : "off") : "",
+        live ? function (x) { dc.on = x === "on"; renderTw(); } : null, "chat.on"),
+      chat && chat.on && base && base.chatAsBroadcaster ? t("tw.chatAs") : "", "chat.on"));
     var kinds = twEl("div", "twChks");
-    ["cd", "party", "shot"].forEach(function (k) {
-      kinds.appendChild(twCheck(twL("chat.k." + k), !!(chat && (chat.kinds || []).indexOf(k) >= 0)));
+    TW_CHAT_KINDS.forEach(function (k) {
+      var on = !!(chat && (chat.kinds || []).indexOf(k) >= 0);
+      kinds.appendChild(twCheck(twL("chat.k." + k), on, live ? function () {
+        var list = (dc.kinds || []).filter(function (x) { return x !== k; });
+        if (!on) list.push(k);
+        dc.kinds = TW_CHAT_KINDS.filter(function (x) { return list.indexOf(x) >= 0; });
+        renderTw();
+      } : null, "chat.kinds:" + k));
     });
-    notes.appendChild(twField(twL("l.chatKinds"), kinds));
+    notes.appendChild(twField(twL("l.chatKinds"), kinds, "", "chat.kinds"));
     notes.appendChild(twField(twL("l.chatNames"),
-      twSeg([{ v: "off", label: twL("chat.names.off") }, { v: "on", label: twL("chat.names.on") }], chat ? (chat.names ? "on" : "off") : "")));
-    notes.appendChild(twField(twL("l.chatLang"), twVal(chat ? (LANG_NAMES[chat.lang] || chat.lang) : "—")));
+      twSeg([{ v: "off", label: twL("chat.names.off") }, { v: "on", label: twL("chat.names.on") }], chat ? (chat.names ? "on" : "off") : "",
+        live ? function (x) { dc.names = x === "on"; renderTw(); } : null, "chat.names"), "", "chat.names"));
+    notes.appendChild(twField(twL("l.chatLang"), live
+      ? twSel("chat.lang", Object.keys(LANG_NAMES).map(function (k) { return { v: k, label: LANG_NAMES[k] }; }), dc.lang,
+          function (val) { dc.lang = val; }, twL("l.chatLang"))
+      : twVal(chat ? (LANG_NAMES[chat.lang] || chat.lang) : "—"), "", "chat.lang"));
     body.appendChild(notes);
+
+    twHead();
+    if (had) {
+      var back = body.querySelector('[data-k="' + had.replace(/["\\]/g, "") + '"]');
+      if (back) back.focus();
+    }
   }
   /* ================= which scenes the button may work in =================
 
@@ -16087,6 +16677,8 @@
   });
   el.build.addEventListener("click", buildAll);
   el.twAgain.addEventListener("click", readTwitchSettings);
+  el.twCancel.addEventListener("click", twCancelEdit);
+  el.twSaveGo.addEventListener("click", twSave);
   // The held page's one button: ask the folder again (67-the-overlay-beside.js).
   $("blockRetry").addEventListener("click", function () { checkBeside(); });
   el.shot.addEventListener("click", testCapture);
