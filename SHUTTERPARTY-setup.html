@@ -1021,25 +1021,29 @@
   <div class="body">
     <div class="railCol">
     <nav class="rail" id="rail" role="tablist" aria-orientation="vertical">
-      <button class="railBtn" type="button" role="tab" id="tabTry" data-pane="try" aria-selected="false" aria-controls="paneTry">
-        <span class="rTitle" id="rTry"></span><span class="rState" id="rTrySt"></span>
-      </button>
-      <button class="railBtn" type="button" role="tab" id="tabLook" data-pane="look" aria-selected="false" aria-controls="paneLook">
-        <span class="rTitle" id="rLook"></span><span class="rState" id="rLookSt"></span>
+      <!-- In the order a first setup goes through them (docs/setup-layout-plan.md
+           §8, 本人 2026-12-16): OBS (3), the scenes (4, 5), Twitch (7), then
+           the look, the photos, and trying it once the write (8) is done. -->
+      <button class="railBtn" type="button" role="tab" id="tabObs" data-pane="obs" aria-selected="false" aria-controls="paneObs">
+        <span class="rTitle" id="rObs"></span><span class="rState" id="rObsSt"></span>
       </button>
       <button class="railBtn" type="button" role="tab" id="tabScenes" data-pane="scenes" aria-selected="false" aria-controls="paneScenes">
         <span class="rTitle" id="rScenes"></span><span class="rState" id="rScenesSt"></span>
       </button>
+      <!-- The pairing, and what was set in Twitch, read here (77-twitch-settings.js,
+           docs/twitch-settings-view-plan.md 段 2): the second cannot be read
+           without the first, so they are one tab. -->
+      <button class="railBtn" type="button" role="tab" id="tabTw" data-pane="tw" aria-selected="false" aria-controls="paneTw">
+        <span class="rTitle" id="rTw"></span><span class="rState" id="rExtSt"></span><span class="rState" id="rTwSt"></span>
+      </button>
+      <button class="railBtn" type="button" role="tab" id="tabLook" data-pane="look" aria-selected="false" aria-controls="paneLook">
+        <span class="rTitle" id="rLook"></span><span class="rState" id="rLookSt"></span>
+      </button>
       <button class="railBtn" type="button" role="tab" id="tabSave" data-pane="save" aria-selected="false" aria-controls="paneSave">
         <span class="rTitle" id="rSave"></span><span class="rState" id="rSaveSt"></span>
       </button>
-      <button class="railBtn" type="button" role="tab" id="tabConn" data-pane="conn" aria-selected="false" aria-controls="paneConn">
-        <span class="rTitle" id="rConn"></span><span class="rState" id="rObsSt"></span><span class="rState" id="rExtSt"></span>
-      </button>
-      <!-- What was set in Twitch, read here (77-twitch-settings.js,
-           docs/twitch-settings-view-plan.md 段 2). -->
-      <button class="railBtn" type="button" role="tab" id="tabTw" data-pane="tw" aria-selected="false" aria-controls="paneTw">
-        <span class="rTitle" id="rTw"></span><span class="rState" id="rTwSt"></span>
+      <button class="railBtn" type="button" role="tab" id="tabTry" data-pane="try" aria-selected="false" aria-controls="paneTry">
+        <span class="rTitle" id="rTry"></span><span class="rState" id="rTrySt"></span>
       </button>
     </nav>
 
@@ -1405,14 +1409,15 @@
         </section>
       </section>
 
-      <!-- OBS and Twitch, the two connections, side by side (本人 2026-10-15). -->
       <!-- ================= what was set in Twitch =================
 
            Read only (77-twitch-settings.js). The Config panel's own controls,
            drawn so that nothing invites a press, and a way to the panel. The
            body is built by the script, from the EBS's answer. -->
       <section class="tabpane" id="paneTw" role="tabpanel" aria-labelledby="tabTw" hidden>
-        <div class="twHead">
+        <!-- The pairing (stepPair) is moved in above this by applyView(), and
+             the Stream Deck section below it. -->
+        <div class="twHead" id="twHead">
           <h2><span id="sTw"></span></h2>
           <p class="note" id="nTw"></p>
           <div class="twBar">
@@ -1432,24 +1437,11 @@
           <button class="mini" type="button" id="twCancel"></button>
           <button type="button" id="twSaveGo"></button>
         </div>
-      </section>
-
-      <section class="tabpane" id="paneConn" role="tabpanel" aria-labelledby="tabConn" hidden>
         <!-- Every Stream Deck remote of this channel, cut — for when the
              deck is not at hand (docs/stream-deck-plan.md 段 3-2). The same
              Twitch login as the pairing, then /remote/revoke; the pairing is
              not touched (76-twitch-login.js, loginWhy "cut"). Its own section,
              and only here: it is not part of setting up. -->
-        <!-- For broadcasting from THIS OBS (docs/irl-profile-plan.md §2.1): a
-             second machine that relays an outdoor stream ticks these, and the
-             EBS honours them only while this OBS is the one on air. Here, not
-             on the Twitch panel, because the panel cannot tell machines apart. -->
-        <section class="step" id="stepIrl">
-          <h2 id="sIrl"></h2>
-          <p class="note" id="nIrl"></p>
-          <label class="check"><input id="irlChat" type="checkbox"> <span id="lIrlChat"></span></label>
-          <label class="check"><input id="irlCd" type="checkbox"> <span id="lIrlCd"></span></label>
-        </section>
         <section class="step" id="stepRemote">
           <h2 id="sRemote"></h2>
           <!-- What the deck is for, and where its plugin comes from: the guide
@@ -1465,6 +1457,19 @@
           <div class="btns">
             <button class="mini" id="btnCutRemotes"></button>
           </div>
+        </section>
+      </section>
+
+      <section class="tabpane" id="paneObs" role="tabpanel" aria-labelledby="tabObs" hidden>
+        <!-- For broadcasting from THIS OBS (docs/irl-profile-plan.md §2.1): a
+             second machine that relays an outdoor stream ticks these, and the
+             EBS honours them only while this OBS is the one on air. Here, not
+             on the Twitch panel, because the panel cannot tell machines apart. -->
+        <section class="step" id="stepIrl">
+          <h2 id="sIrl"></h2>
+          <p class="note" id="nIrl"></p>
+          <label class="check"><input id="irlChat" type="checkbox"> <span id="lIrlChat"></span></label>
+          <label class="check"><input id="irlCd" type="checkbox"> <span id="lIrlCd"></span></label>
         </section>
       </section>
 
@@ -2019,12 +2024,12 @@
       "tw.reading": "読み込んでいます…",
       "tw.readAt": "{t} 時点",
       "tw.unpaired": "連携すると現在の値が表示されます。",
-      "tw.cut": "連携が切れているので、現在の値が読み込めません。「接続」を押して連携し直してください。",
+      "tw.cut": "連携が切れているので、現在の値が読み込めません。上の「{s}」で連携し直してください。",
       "tw.fail": "現在の値を読み込めませんでした。時間をおいてから「更新する」を押してください。",
       "tw.minAll": "全ての額のボタンがアクティブです。",
       "tw.cd.ready": "カウントダウンが有効です",
       "tw.cd.none": "カウントダウンを設定しているボタンはありません",
-      "tw.irlCd": "この PC の OBS から配信しているあいだは、Bits の撮影はすべてカウントダウンをします（「接続」の「この OBS で配信するとき」の設定）。",
+      "tw.irlCd": "この PC の OBS から配信しているあいだは、Bits の撮影はすべてカウントダウンをします（「OBS」のタブの「この OBS で配信するとき」の設定）。",
       "tw.chatAs": "あなたのアカウントで通知を送ります。",
       "tw.rail.goal": "ゴール {n} pt",
       "tw.rail.paused": "撮影を止めています",
@@ -2227,7 +2232,8 @@
       "start.connected": "OBS につながりました",
       "nav.try": "試す",
       "nav.scenes": "シーン",
-      "nav.conn": "接続",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "設定",
       "nav.tryOpen": "あと {n} 分",
       "s.push": "OBS に反映して、試す",
@@ -2235,7 +2241,7 @@
       "s.try": "試す",
       "n.try": "配信していなくても、撮れるかと演出の見え方を確かめられます。",
       "n.tryShot": "テスト撮影は、撮影用シーンに写るものを 1 枚撮って、ここに出します。",
-      "n.scenesWait": "OBS に接続すると、ここで撮影用シーンとボタンが有効になるシーンを決められます。先に「接続」のタブで OBS に接続してください。",
+      "n.scenesWait": "OBS に接続すると、ここで撮影用シーンとボタンが有効になるシーンを決められます。先に「OBS」のタブで OBS に接続してください。",
       "s.remote": "Stream Deck",
       "n.remote.deck": "連携した Stream Deck の SHUTTER PARTY のキーから、配信者の合図を出せます（Windows のみ）。プラグインの入れ方は案内ページにあります。",
       "s.irl": "この OBS で配信するとき",
@@ -2505,12 +2511,12 @@
       "tw.reading": "Loading…",
       "tw.readAt": "As of {t}",
       "tw.unpaired": "Once you pair, the current values will appear here.",
-      "tw.cut": "The pairing no longer works, so the current values can't be loaded. Please click \"Connections\" and pair again.",
+      "tw.cut": "The pairing no longer works, so the current values can't be loaded. Please pair again under \"{s}\" above.",
       "tw.fail": "We couldn't load the current values. Please wait a moment, then click \"Refresh\".",
       "tw.minAll": "All amount buttons are active",
       "tw.cd.ready": "The countdown is on",
       "tw.cd.none": "No buttons have the countdown set",
-      "tw.irlCd": "While you're streaming from OBS on this PC, every photo taken with Bits gets a countdown. (This is set under \"When streaming from this OBS\" in \"Connections\".)",
+      "tw.irlCd": "While you're streaming from OBS on this PC, every photo taken with Bits gets a countdown. (This is set under \"When streaming from this OBS\" in the \"OBS\" tab.)",
       "tw.chatAs": "Notifications are sent from your account",
       "tw.rail.goal": "Goal {n} pt",
       "tw.rail.paused": "Photo shooting is paused",
@@ -2713,7 +2719,8 @@
       "start.connected": "Connected to OBS",
       "nav.try": "Test",
       "nav.scenes": "Scenes",
-      "nav.conn": "Connections",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Settings",
       "nav.tryOpen": "{n} min left",
       "s.push": "Apply to OBS, then test it",
@@ -2721,7 +2728,7 @@
       "s.try": "Test",
       "n.try": "Check that photos can be taken and preview how the visual effects look, even when you're not live.",
       "n.tryShot": "A test shot takes one picture from what the capture scene shows, and shows it here.",
-      "n.scenesWait": "Once OBS is connected, you choose the capture scene and the scenes where the button works here. Connect to OBS in the \"Connections\" tab first.",
+      "n.scenesWait": "Once OBS is connected, you choose the capture scene and the scenes where the button works here. Connect to OBS in the \"OBS\" tab first.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "You can give the broadcaster's signal with the SHUTTER PARTY key on a paired Stream Deck (Windows only). The guide page explains how to install the plugin.",
       "s.irl": "When streaming from this OBS",
@@ -2991,12 +2998,12 @@
       "tw.reading": "Cargando…",
       "tw.readAt": "A las {t}",
       "tw.unpaired": "Cuando vincules, los valores actuales aparecerán aquí.",
-      "tw.cut": "La vinculación ya no funciona, así que no se pueden leer los valores actuales. Vincula de nuevo en \"Conexiones\".",
+      "tw.cut": "La vinculación ya no funciona, así que no se pueden leer los valores actuales. Vincula de nuevo en \"{s}\", más arriba.",
       "tw.fail": "No se pudieron cargar los valores actuales. Espera un momento y pulsa \"Actualizar\".",
       "tw.minAll": "Todos los botones de importe están activos",
       "tw.cd.ready": "La cuenta atrás está activada",
       "tw.cd.none": "Ningún botón tiene la cuenta atrás configurada",
-      "tw.irlCd": "Mientras transmites desde el OBS de este PC, todas las fotos con Bits llevan cuenta atrás. (Se ajusta en \"Al transmitir desde este OBS\", en \"Conexiones\".)",
+      "tw.irlCd": "Mientras transmites desde el OBS de este PC, todas las fotos con Bits llevan cuenta atrás. (Se ajusta en \"Al transmitir desde este OBS\", en la pestaña \"OBS\".)",
       "tw.chatAs": "Los avisos se envían desde tu cuenta",
       "tw.rail.goal": "Meta {n} pt",
       "tw.rail.paused": "Las fotos están en pausa",
@@ -3199,7 +3206,8 @@
       "start.connected": "Conectado a OBS",
       "nav.try": "Probar",
       "nav.scenes": "Escenas",
-      "nav.conn": "Conexiones",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Ajustes",
       "nav.tryOpen": "quedan {n} min",
       "s.push": "Aplicar en OBS y probar",
@@ -3207,7 +3215,7 @@
       "s.try": "Probar",
       "n.try": "Comprueba que se puede fotografiar y cómo se ven los efectos, sin estar en directo.",
       "n.tryShot": "La foto de prueba toma una imagen de lo que muestra la escena de captura y la pone aquí.",
-      "n.scenesWait": "Cuando OBS esté conectado, aquí eliges la escena de captura y las escenas donde funciona el botón. Primero conéctate a OBS en la pestaña Conexiones.",
+      "n.scenesWait": "Cuando OBS esté conectado, aquí eliges la escena de captura y las escenas donde funciona el botón. Primero conéctate a OBS en la pestaña OBS.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Puedes dar la señal del streamer con la tecla SHUTTER PARTY de un Stream Deck vinculado (solo Windows). La página de la guía explica cómo instalar el plugin.",
       "s.irl": "Al transmitir desde este OBS",
@@ -3477,12 +3485,12 @@
       "tw.reading": "Carregando…",
       "tw.readAt": "Às {t}",
       "tw.unpaired": "Depois de parear, os valores atuais aparecem aqui.",
-      "tw.cut": "O pareamento não funciona mais, então não dá para ler os valores atuais. Pareie de novo em \"Conexões\".",
+      "tw.cut": "O pareamento não funciona mais, então não dá para ler os valores atuais. Pareie de novo em \"{s}\", acima.",
       "tw.fail": "Não foi possível carregar os valores atuais. Espere um pouco e clique em \"Atualizar\".",
       "tw.minAll": "Todos os botões de valor estão ativos",
       "tw.cd.ready": "A contagem regressiva está ligada",
       "tw.cd.none": "Nenhum botão tem a contagem regressiva configurada",
-      "tw.irlCd": "Enquanto você transmite do OBS deste PC, toda foto com Bits tem contagem regressiva. (Isso é definido em \"Ao transmitir deste OBS\", em \"Conexões\".)",
+      "tw.irlCd": "Enquanto você transmite do OBS deste PC, toda foto com Bits tem contagem regressiva. (Isso é definido em \"Ao transmitir deste OBS\", na aba \"OBS\".)",
       "tw.chatAs": "Os avisos são enviados pela sua conta",
       "tw.rail.goal": "Meta {n} pt",
       "tw.rail.paused": "As fotos estão pausadas",
@@ -3685,7 +3693,8 @@
       "start.connected": "Conectado ao OBS",
       "nav.try": "Testar",
       "nav.scenes": "Cenas",
-      "nav.conn": "Conexões",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Configurações",
       "nav.tryOpen": "faltam {n} min",
       "s.push": "Aplicar no OBS e testar",
@@ -3693,7 +3702,7 @@
       "s.try": "Testar",
       "n.try": "Confira se dá para fotografar e como os efeitos aparecem, sem estar ao vivo.",
       "n.tryShot": "A foto de teste tira uma imagem do que a cena de captura mostra e a coloca aqui.",
-      "n.scenesWait": "Com o OBS conectado, aqui você escolhe a cena de captura e as cenas em que o botão funciona. Conecte-se ao OBS na aba Conexões primeiro.",
+      "n.scenesWait": "Com o OBS conectado, aqui você escolhe a cena de captura e as cenas em que o botão funciona. Conecte-se ao OBS na aba OBS primeiro.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Você pode dar o sinal do streamer com a tecla SHUTTER PARTY de um Stream Deck pareado (só Windows). A página do guia explica como instalar o plugin.",
       "s.irl": "Ao transmitir deste OBS",
@@ -3963,12 +3972,12 @@
       "tw.reading": "Wird geladen…",
       "tw.readAt": "Stand {t}",
       "tw.unpaired": "Sobald du koppelst, erscheinen hier die aktuellen Werte.",
-      "tw.cut": "Die Kopplung funktioniert nicht mehr, daher können die aktuellen Werte nicht gelesen werden. Kopple bitte unter „Verbindungen“ neu.",
+      "tw.cut": "Die Kopplung funktioniert nicht mehr, daher können die aktuellen Werte nicht gelesen werden. Kopple bitte oben unter „{s}“ neu.",
       "tw.fail": "Die aktuellen Werte konnten nicht geladen werden. Warte kurz und klicke dann auf „Aktualisieren“.",
       "tw.minAll": "Alle Betragsschaltflächen sind aktiv",
       "tw.cd.ready": "Der Countdown ist eingeschaltet",
       "tw.cd.none": "Bei keiner Schaltfläche ist ein Countdown eingestellt",
-      "tw.irlCd": "Solange du aus dem OBS auf diesem PC streamst, bekommt jedes Foto mit Bits einen Countdown. (Das stellst du unter „Beim Streamen aus diesem OBS“ in „Verbindungen“ ein.)",
+      "tw.irlCd": "Solange du aus dem OBS auf diesem PC streamst, bekommt jedes Foto mit Bits einen Countdown. (Das stellst du unter „Beim Streamen aus diesem OBS“ im Tab „OBS“ ein.)",
       "tw.chatAs": "Hinweise werden von deinem Konto gesendet",
       "tw.rail.goal": "Ziel {n} pt",
       "tw.rail.paused": "Fotos sind pausiert",
@@ -4171,7 +4180,8 @@
       "start.connected": "Mit OBS verbunden",
       "nav.try": "Ausprobieren",
       "nav.scenes": "Szenen",
-      "nav.conn": "Verbindungen",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Einstellungen",
       "nav.tryOpen": "noch {n} Min.",
       "s.push": "In OBS übernehmen, dann ausprobieren",
@@ -4179,7 +4189,7 @@
       "s.try": "Ausprobieren",
       "n.try": "Prüfen, ob das Fotografieren klappt und wie die Effekte aussehen, ohne live zu sein.",
       "n.tryShot": "Die Testaufnahme macht ein Bild von dem, was die Aufnahmeszene zeigt, und zeigt es hier.",
-      "n.scenesWait": "Sobald OBS verbunden ist, wählst du hier die Aufnahmeszene und die Szenen, in denen der Button wirkt. Verbinde dich zuerst im Tab „Verbindungen“ mit OBS.",
+      "n.scenesWait": "Sobald OBS verbunden ist, wählst du hier die Aufnahmeszene und die Szenen, in denen der Button wirkt. Verbinde dich zuerst im Tab „OBS“ mit OBS.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Mit der Taste SHUTTER PARTY auf einem gekoppelten Stream Deck gibst du das Signal des Streamers (nur Windows). Wie du das Plugin installierst, steht auf der Anleitungsseite.",
       "s.irl": "Beim Streamen aus diesem OBS",
@@ -4449,12 +4459,12 @@
       "tw.reading": "Chargement…",
       "tw.readAt": "À {t}",
       "tw.unpaired": "Une fois l'association faite, les valeurs actuelles apparaîtront ici.",
-      "tw.cut": "L'association ne fonctionne plus, donc les valeurs actuelles ne peuvent pas être lues. Associe à nouveau dans « Connexions ».",
+      "tw.cut": "L'association ne fonctionne plus, donc les valeurs actuelles ne peuvent pas être lues. Associe à nouveau dans « {s} », plus haut.",
       "tw.fail": "Impossible de charger les valeurs actuelles. Attends un instant, puis clique sur « Actualiser ».",
       "tw.minAll": "Tous les boutons de montant sont actifs",
       "tw.cd.ready": "Le compte à rebours est activé",
       "tw.cd.none": "Aucun bouton n'a de compte à rebours réglé",
-      "tw.irlCd": "Tant que tu streames depuis l'OBS de ce PC, chaque photo prise avec des Bits a un compte à rebours. (Cela se règle dans « En streamant depuis cet OBS », dans « Connexions ».)",
+      "tw.irlCd": "Tant que tu streames depuis l'OBS de ce PC, chaque photo prise avec des Bits a un compte à rebours. (Cela se règle dans « En streamant depuis cet OBS », dans l'onglet « OBS ».)",
       "tw.chatAs": "Les avis sont envoyés depuis ton compte",
       "tw.rail.goal": "Objectif {n} pt",
       "tw.rail.paused": "Les photos sont en pause",
@@ -4657,7 +4667,8 @@
       "start.connected": "Connecté à OBS",
       "nav.try": "Essayer",
       "nav.scenes": "Scènes",
-      "nav.conn": "Connexions",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Réglages",
       "nav.tryOpen": "encore {n} min",
       "s.push": "Appliquer dans OBS, puis essayer",
@@ -4665,7 +4676,7 @@
       "s.try": "Essayer",
       "n.try": "Vérifiez que les photos fonctionnent et l'aspect des effets, sans être en direct.",
       "n.tryShot": "La photo de test prend une image de ce que montre la scène de capture et l'affiche ici.",
-      "n.scenesWait": "Une fois OBS connecté, vous choisissez ici la scène de capture et les scènes où le bouton fonctionne. Connectez-vous d'abord à OBS dans l'onglet « Connexions ».",
+      "n.scenesWait": "Une fois OBS connecté, vous choisissez ici la scène de capture et les scènes où le bouton fonctionne. Connectez-vous d'abord à OBS dans l'onglet « OBS ».",
       "s.remote": "Stream Deck",
       "n.remote.deck": "La touche SHUTTER PARTY d'un Stream Deck associé donne le signal du streamer (Windows uniquement). L'installation du plugin est décrite dans le guide.",
       "s.irl": "En streamant depuis cet OBS",
@@ -4935,12 +4946,12 @@
       "tw.reading": "Caricamento…",
       "tw.readAt": "Alle {t}",
       "tw.unpaired": "Dopo il collegamento, qui compariranno i valori attuali.",
-      "tw.cut": "Il collegamento non funziona più, quindi i valori attuali non si possono leggere. Collega di nuovo in \"Connessioni\".",
+      "tw.cut": "Il collegamento non funziona più, quindi i valori attuali non si possono leggere. Collega di nuovo in \"{s}\", più in alto.",
       "tw.fail": "Non è stato possibile caricare i valori attuali. Aspetta un momento, poi fai clic su \"Aggiorna\".",
       "tw.minAll": "Tutti i pulsanti degli importi sono attivi",
       "tw.cd.ready": "Il conto alla rovescia è attivo",
       "tw.cd.none": "Nessun pulsante ha il conto alla rovescia impostato",
-      "tw.irlCd": "Mentre trasmetti dall'OBS di questo PC, ogni foto con Bits ha il conto alla rovescia. (Si imposta in \"Quando trasmetti da questo OBS\", in \"Connessioni\".)",
+      "tw.irlCd": "Mentre trasmetti dall'OBS di questo PC, ogni foto con Bits ha il conto alla rovescia. (Si imposta in \"Quando trasmetti da questo OBS\", nella scheda \"OBS\".)",
       "tw.chatAs": "Gli avvisi vengono inviati dal tuo account",
       "tw.rail.goal": "Obiettivo {n} pt",
       "tw.rail.paused": "Le foto sono in pausa",
@@ -5143,7 +5154,8 @@
       "start.connected": "Collegato a OBS",
       "nav.try": "Prova",
       "nav.scenes": "Scene",
-      "nav.conn": "Connessioni",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Impostazioni",
       "nav.tryOpen": "ancora {n} min",
       "s.push": "Applica a OBS, poi prova",
@@ -5151,7 +5163,7 @@
       "s.try": "Prova",
       "n.try": "Controlla che gli scatti funzionino e come appaiono gli effetti, senza essere in diretta.",
       "n.tryShot": "Lo scatto di prova fa una foto di ciò che mostra la scena di cattura e la mette qui.",
-      "n.scenesWait": "Quando OBS è collegato, qui scegli la scena di cattura e le scene in cui il pulsante funziona. Prima collegati a OBS nella scheda Connessioni.",
+      "n.scenesWait": "Quando OBS è collegato, qui scegli la scena di cattura e le scene in cui il pulsante funziona. Prima collegati a OBS nella scheda OBS.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Puoi dare il segnale dello streamer con il tasto SHUTTER PARTY di uno Stream Deck collegato (solo Windows). La pagina della guida spiega come installare il plugin.",
       "s.irl": "Quando trasmetti da questo OBS",
@@ -5421,12 +5433,12 @@
       "tw.reading": "불러오는 중…",
       "tw.readAt": "{t} 기준",
       "tw.unpaired": "연동하면 지금 값이 여기에 표시됩니다.",
-      "tw.cut": "연동이 끊어져 지금 값을 읽을 수 없습니다. 「연결」에서 다시 연동해 주세요.",
+      "tw.cut": "연동이 끊어져 지금 값을 읽을 수 없습니다. 위의 「{s}」에서 다시 연동해 주세요.",
       "tw.fail": "현재 값을 불러오지 못했습니다. 잠시 후 「새로 고침」을 눌러 주세요.",
       "tw.minAll": "모든 금액 버튼이 활성화되어 있습니다",
       "tw.cd.ready": "카운트다운이 켜져 있습니다",
       "tw.cd.none": "카운트다운을 설정한 버튼이 없습니다",
-      "tw.irlCd": "이 PC 의 OBS 로 방송하는 동안에는 Bits 촬영이 모두 카운트다운을 합니다(「연결」의 「이 OBS 로 방송할 때」 설정).",
+      "tw.irlCd": "이 PC 의 OBS 로 방송하는 동안에는 Bits 촬영이 모두 카운트다운을 합니다(「OBS」 탭의 「이 OBS 로 방송할 때」 설정).",
       "tw.chatAs": "내 계정으로 알림을 보냅니다",
       "tw.rail.goal": "목표 {n} pt",
       "tw.rail.paused": "촬영을 멈춘 상태",
@@ -5629,7 +5641,8 @@
       "start.connected": "OBS에 연결되었습니다",
       "nav.try": "시험",
       "nav.scenes": "장면",
-      "nav.conn": "연결",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "설정",
       "nav.tryOpen": "{n}분 남음",
       "s.push": "OBS 에 반영하고 시험하기",
@@ -5637,7 +5650,7 @@
       "s.try": "시험",
       "n.try": "방송하지 않아도 촬영되는지, 연출이 어떻게 보이는지 확인할 수 있습니다.",
       "n.tryShot": "테스트 촬영은 촬영용 장면에 비치는 것을 한 장 찍어 여기에 보여 줍니다.",
-      "n.scenesWait": "OBS 에 연결되면 여기에서 촬영용 장면과 버튼이 작동하는 장면을 정할 수 있습니다. 먼저 「연결」 탭에서 OBS 에 연결하세요.",
+      "n.scenesWait": "OBS 에 연결되면 여기에서 촬영용 장면과 버튼이 작동하는 장면을 정할 수 있습니다. 먼저 「OBS」 탭에서 OBS 에 연결하세요.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "연동한 Stream Deck 의 SHUTTER PARTY 키로 스트리머의 신호를 보낼 수 있습니다 (Windows 전용). 플러그인 설치 방법은 안내 페이지에 있습니다.",
       "s.irl": "이 OBS 로 방송할 때",
@@ -5907,12 +5920,12 @@
       "tw.reading": "正在加载…",
       "tw.readAt": "截至 {t}",
       "tw.unpaired": "配对后，当前的值会显示在这里。",
-      "tw.cut": "配对已失效，无法读取当前的值。请在「连接」中重新配对。",
+      "tw.cut": "配对已失效，无法读取当前的值。请在上方的「{s}」中重新配对。",
       "tw.fail": "没能加载当前的值。请稍后点击「刷新」。",
       "tw.minAll": "所有金额按钮均已启用",
       "tw.cd.ready": "倒计时已开启",
       "tw.cd.none": "没有设置倒计时的按钮",
-      "tw.irlCd": "从这台电脑的 OBS 直播期间，用 Bits 拍的照片都会倒计时（「连接」中「从这个 OBS 直播时」的设置）。",
+      "tw.irlCd": "从这台电脑的 OBS 直播期间，用 Bits 拍的照片都会倒计时（「OBS」标签页中「从这个 OBS 直播时」的设置）。",
       "tw.chatAs": "提醒会从你的账号发出",
       "tw.rail.goal": "目标 {n} pt",
       "tw.rail.paused": "已暂停拍摄",
@@ -6115,7 +6128,8 @@
       "start.connected": "已连接到 OBS",
       "nav.try": "测试",
       "nav.scenes": "场景",
-      "nav.conn": "连接",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "设置",
       "nav.tryOpen": "还剩 {n} 分钟",
       "s.push": "应用到 OBS，然后试用",
@@ -6123,7 +6137,7 @@
       "s.try": "测试",
       "n.try": "不直播也能确认能否拍摄、演出效果看起来如何。",
       "n.tryShot": "试拍会把拍摄用场景中显示的内容拍一张，显示在这里。",
-      "n.scenesWait": "连接 OBS 后，可以在这里决定拍摄用场景和按钮生效的场景。请先在「连接」标签页连接 OBS。",
+      "n.scenesWait": "连接 OBS 后，可以在这里决定拍摄用场景和按钮生效的场景。请先在「OBS」标签页连接 OBS。",
       "s.remote": "Stream Deck",
       "n.remote.deck": "已配对的 Stream Deck 的 SHUTTER PARTY 键可以发出主播的信号（仅限 Windows）。插件的安装方法见指南页面。",
       "s.irl": "从这个 OBS 直播时",
@@ -6393,12 +6407,12 @@
       "tw.reading": "Загрузка…",
       "tw.readAt": "На {t}",
       "tw.unpaired": "После связывания здесь появятся текущие значения.",
-      "tw.cut": "Связь больше не работает, поэтому текущие значения не прочитать. Свяжите заново в «Подключениях».",
+      "tw.cut": "Связь больше не работает, поэтому текущие значения не прочитать. Свяжите заново в разделе «{s}» выше.",
       "tw.fail": "Не удалось загрузить текущие значения. Подождите немного и нажмите «Обновить».",
       "tw.minAll": "Все кнопки сумм активны",
       "tw.cd.ready": "Обратный отсчёт включён",
       "tw.cd.none": "Ни у одной кнопки не задан обратный отсчёт",
-      "tw.irlCd": "Пока вы транслируете из OBS на этом ПК, у каждого снимка за Bits есть обратный отсчёт. (Это задаётся в «При трансляции из этого OBS» в «Подключениях».)",
+      "tw.irlCd": "Пока вы транслируете из OBS на этом ПК, у каждого снимка за Bits есть обратный отсчёт. (Это задаётся в «При трансляции из этого OBS» на вкладке «OBS».)",
       "tw.chatAs": "Уведомления отправляются с вашего аккаунта",
       "tw.rail.goal": "Цель {n} pt",
       "tw.rail.paused": "Съёмка приостановлена",
@@ -6601,7 +6615,8 @@
       "start.connected": "Подключено к OBS",
       "nav.try": "Проверить",
       "nav.scenes": "Сцены",
-      "nav.conn": "Подключения",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Настройки",
       "nav.tryOpen": "ещё {n} мин",
       "s.push": "Применить в OBS и проверить",
@@ -6609,7 +6624,7 @@
       "s.try": "Проверить",
       "n.try": "Проверьте, что съёмка работает и как выглядят эффекты, не выходя в эфир.",
       "n.tryShot": "Пробный снимок снимает то, что показывает сцена для съёмки, и показывает здесь.",
-      "n.scenesWait": "Когда OBS подключён, здесь выбираются сцена для съёмки и сцены, где работает кнопка. Сначала подключитесь к OBS на вкладке «Подключения».",
+      "n.scenesWait": "Когда OBS подключён, здесь выбираются сцена для съёмки и сцены, где работает кнопка. Сначала подключитесь к OBS на вкладке «OBS».",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Клавиша SHUTTER PARTY на связанном Stream Deck подаёт сигнал стримера (только Windows). Как установить плагин — на странице руководства.",
       "s.irl": "При трансляции из этого OBS",
@@ -6879,12 +6894,12 @@
       "tw.reading": "Wczytywanie…",
       "tw.readAt": "Stan na {t}",
       "tw.unpaired": "Po sparowaniu pojawią się tu bieżące wartości.",
-      "tw.cut": "Parowanie już nie działa, więc nie można odczytać bieżących wartości. Sparuj ponownie w „Połączeniach”.",
+      "tw.cut": "Parowanie już nie działa, więc nie można odczytać bieżących wartości. Sparuj ponownie w sekcji „{s}” powyżej.",
       "tw.fail": "Nie udało się wczytać bieżących wartości. Poczekaj chwilę i kliknij „Odśwież”.",
       "tw.minAll": "Wszystkie przyciski kwot są aktywne",
       "tw.cd.ready": "Odliczanie jest włączone",
       "tw.cd.none": "Żaden przycisk nie ma ustawionego odliczania",
-      "tw.irlCd": "Gdy streamujesz z OBS na tym komputerze, każde zdjęcie za Bits ma odliczanie. (Ustawia się to w „Gdy streamujesz z tego OBS” w „Połączeniach”.)",
+      "tw.irlCd": "Gdy streamujesz z OBS na tym komputerze, każde zdjęcie za Bits ma odliczanie. (Ustawia się to w „Gdy streamujesz z tego OBS” w karcie „OBS”.)",
       "tw.chatAs": "Powiadomienia są wysyłane z twojego konta",
       "tw.rail.goal": "Cel {n} pt",
       "tw.rail.paused": "Zdjęcia są wstrzymane",
@@ -7087,7 +7102,8 @@
       "start.connected": "Połączono z OBS",
       "nav.try": "Wypróbuj",
       "nav.scenes": "Sceny",
-      "nav.conn": "Połączenia",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Ustawienia",
       "nav.tryOpen": "jeszcze {n} min",
       "s.push": "Zastosuj w OBS i wypróbuj",
@@ -7095,7 +7111,7 @@
       "s.try": "Wypróbuj",
       "n.try": "Sprawdź, czy fotografowanie działa i jak wyglądają efekty, bez wchodzenia na żywo.",
       "n.tryShot": "Zdjęcie próbne robi jedno ujęcie tego, co pokazuje scena do zdjęć, i pokazuje je tutaj.",
-      "n.scenesWait": "Po połączeniu z OBS wybierasz tutaj scenę do zdjęć i sceny, w których działa przycisk. Najpierw połącz się z OBS w karcie Połączenia.",
+      "n.scenesWait": "Po połączeniu z OBS wybierasz tutaj scenę do zdjęć i sceny, w których działa przycisk. Najpierw połącz się z OBS w karcie OBS.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Klawisz SHUTTER PARTY sparowanego Stream Decka daje sygnał streamera (tylko Windows). Jak zainstalować wtyczkę — w przewodniku.",
       "s.irl": "Gdy streamujesz z tego OBS",
@@ -7365,12 +7381,12 @@
       "tw.reading": "Yükleniyor…",
       "tw.readAt": "{t} itibarıyla",
       "tw.unpaired": "Eşleştirdiğinizde güncel değerler burada görünür.",
-      "tw.cut": "Eşleştirme artık çalışmıyor, bu yüzden güncel değerler okunamıyor. Lütfen \"Bağlantılar\"da yeniden eşleştirin.",
+      "tw.cut": "Eşleştirme artık çalışmıyor, bu yüzden güncel değerler okunamıyor. Lütfen yukarıdaki \"{s}\" bölümünden yeniden eşleştirin.",
       "tw.fail": "Güncel değerler yüklenemedi. Biraz bekleyip \"Yenile\"ye tıklayın.",
       "tw.minAll": "Tüm tutar düğmeleri etkin",
       "tw.cd.ready": "Geri sayım açık",
       "tw.cd.none": "Hiçbir düğmede geri sayım ayarlı değil",
-      "tw.irlCd": "Bu bilgisayardaki OBS'ten yayın yaparken Bits ile çekilen her fotoğrafta geri sayım olur. (Bu, \"Bağlantılar\"daki \"Bu OBS'ten yayın yaparken\" ayarından yapılır.)",
+      "tw.irlCd": "Bu bilgisayardaki OBS'ten yayın yaparken Bits ile çekilen her fotoğrafta geri sayım olur. (Bu, \"OBS\" sekmesindeki \"Bu OBS'ten yayın yaparken\" ayarından yapılır.)",
       "tw.chatAs": "Bildirimler sizin hesabınızdan gönderilir",
       "tw.rail.goal": "Hedef {n} pt",
       "tw.rail.paused": "Fotoğraf çekimi duraklatıldı",
@@ -7573,7 +7589,8 @@
       "start.connected": "OBS’e bağlanıldı",
       "nav.try": "Dene",
       "nav.scenes": "Sahneler",
-      "nav.conn": "Bağlantılar",
+      "nav.obs": "OBS",
+      "nav.twitch": "Twitch",
       "nav.settings": "Ayarlar",
       "nav.tryOpen": "{n} dk kaldı",
       "s.push": "OBS'ye uygula, sonra dene",
@@ -7581,7 +7598,7 @@
       "s.try": "Dene",
       "n.try": "Yayına çıkmadan çekimin çalıştığını ve efektlerin nasıl göründüğünü kontrol edin.",
       "n.tryShot": "Deneme çekimi, çekim sahnesinin gösterdiğinden bir kare alır ve burada gösterir.",
-      "n.scenesWait": "OBS bağlanınca çekim sahnesini ve düğmenin çalıştığı sahneleri burada seçersiniz. Önce Bağlantılar sekmesinde OBS'ye bağlanın.",
+      "n.scenesWait": "OBS bağlanınca çekim sahnesini ve düğmenin çalıştığı sahneleri burada seçersiniz. Önce OBS sekmesinde OBS'ye bağlanın.",
       "s.remote": "Stream Deck",
       "n.remote.deck": "Eşleştirilmiş bir Stream Deck'in SHUTTER PARTY tuşu yayıncının işaretini verir (yalnızca Windows). Eklentinin kurulumu rehberde.",
       "s.irl": "Bu OBS'ten yayın yaparken",
@@ -7712,7 +7729,7 @@
      hash of this page with the next line held still, so it changes whenever
      either page does. tools/build-pages.mjs writes it. */
   /* @generated setup-stamp — この行を除いた設定ページの中身。手で書き換えない */
-  var SETUP_STAMP = "su-a861b7946ea1";
+  var SETUP_STAMP = "su-477de2fd82c1";
   /* @end setup-stamp */
 
   /* The languages, in their own names. A list of translated language names
@@ -8944,8 +8961,8 @@
     setText("rLook", "nav.look");
     setText("rScenes", "nav.scenes");
     setText("rSave", "nav.save");
-    setText("rConn", "nav.conn");
-    setText("rTw", "nav.tw");
+    setText("rObs", "nav.obs");
+    setText("rTw", "nav.twitch");
     setText("sTw", "nav.tw");
     setText("nTw", "tw.note");
     setText("twOpenWord", "tw.open");
@@ -9213,8 +9230,8 @@
     // The row is cut to the column's width, so the untrimmed value goes where
     // it can still be read.
     $(id).title = whole || text;
-    // On the state, not on its row: one row can carry two (the connections
-    // tab says OBS and Twitch, and either can be done without the other).
+    // On the state, not on its row: one row can carry two (the Twitch tab
+    // says where it is paired and what the goal is).
     $(id).setAttribute("data-ok", ok ? "1" : "0");
   }
 
@@ -9411,9 +9428,11 @@
       // The scenes the button works in come first in both views: the build
       // puts the overlay into them (docs/overlay-in-scene-plan.md 段 0).
       paneScenes: ["scenesWait", "stepGate", "stepBuild", "stepTiers"],
-      // After the two steps that connect: they come first for a new
-      // broadcaster, and the settings for one particular OBS are for later.
-      paneConn: ["stepConn", "stepPair", "stepIrl", "stepRemote"],
+      // The tabs are in the setup's order (docs/setup-layout-plan.md §8): OBS
+      // holds step 3, Twitch step 7. The connection comes before the settings
+      // for this one OBS; the pairing before what it lets this page read.
+      paneObs: [["stepConn", "stepIrl"]],
+      paneTw: [["stepPair", "twHead"]],
       tryWindowSlot: ["tryWindow"],
       tryShotSlot: ["btnShot"],
       // The picture the test shot fills goes with the button. The special
@@ -9421,9 +9440,10 @@
       stepTry: [["preview", "nTryShot"]]
     }
   };
-  var SETTINGS_PANES = { try: "paneTry", look: "paneLook", scenes: "paneScenes", save: "paneSave", conn: "paneConn", tw: "paneTw" };
-  // Where a tab saved by an earlier version of this page lives now.
-  var OLD_PANE = { obs: "scenes", ext: "conn" };
+  var SETTINGS_PANES = { obs: "paneObs", scenes: "paneScenes", tw: "paneTw", look: "paneLook", save: "paneSave", try: "paneTry" };
+  // Where a tab saved by an earlier version of this page lives now. "obs" was
+  // once the tab with the scenes in it; it is the OBS tab's own name again.
+  var OLD_PANE = { conn: "obs", ext: "tw" };
 
   /** Set up once, on this machine: seen done here, or written and complete in an earlier version. */
   function setupDoneOnce() {
@@ -9920,11 +9940,11 @@
   // the section of it to show (docs/setup-layout-plan.md §7). The write's own
   // section is the dialog's step 8, where it is pressed through btnPushHere.
   var NEXT = {
-    connect: { pane: "conn",   tab: "tabConn",   step: "stepConn",  ring: "btnConnect" },
+    connect: { pane: "obs",    tab: "tabObs",    step: "stepConn",  ring: "btnConnect" },
     gate:    { pane: "scenes", tab: "tabScenes", step: "stepGate",  ring: "stepGate", focus: "gateAll" },
     build:   { pane: "scenes", tab: "tabScenes", step: "stepBuild", ring: "btnBuild" },
     reload:  { pane: "scenes", tab: "tabScenes", step: "stepBuild", ring: "btnRefresh" },
-    pair:    { pane: "conn",   tab: "tabConn",   step: "stepPair",  ring: "btnLogin" },
+    pair:    { pane: "tw",     tab: "tabTw",     step: "stepPair",  ring: "btnLogin" },
     push:    { pane: "",       tab: "",          step: "stepPush",  ring: "btnPush" },
     test:    { pane: "try",    tab: "tabTry",    step: "stepPush",  ring: "btnTest" }
   };
@@ -10461,7 +10481,7 @@
    * the content is not rendered — so the cursor would have gone nowhere and the
    * field it was pointing at would still have been out of sight. */
   function obsNoPassword() {
-    showPane("conn");
+    showPane("obs");
     dlgShow("stepConn");
     el.dConn.open = true;
     el.pw.focus();
@@ -10491,7 +10511,7 @@
     // (obsNoPassword): on its pane and step, which also tells the setup dialog
     // the cursor is placed and not to put it back on Connect.
     if (failKey === "st.badhost" || failKey === "st.badport") {
-      showPane("conn");
+      showPane("obs");
       dlgShow("stepConn");
     }
     var wrongBox = { "st.authfail": el.pw, "st.badhost": el.host, "st.badport": el.port }[failKey];
@@ -14369,8 +14389,8 @@
   }
 
   /* One box for every login, put where the press was: under "log in with
-     Twitch" on the Connections tab, or under "change" on the Twitch settings
-     tab (本人 2026-12-14「見た目はもう一つの連携ボタンと一緒で OK」). */
+     Twitch" in the pairing section, or under "change" in the Twitch
+     settings below it — both on the Twitch tab (本人 2026-12-14「見た目はもう一つの連携ボタンと一緒で OK」). */
   var loginHome = null;
   function placeLoginBox() {
     if (!loginHome) loginHome = { parent: el.loginBox.parentNode, next: el.loginBox.nextSibling };
@@ -14570,6 +14590,9 @@
      written over. Reading again keeps what was changed here and takes the
      rest from the new read (twRebase). */
   var twEdit = { ticket: "", ebs: "", until: 0, draft: null, saving: false, resume: false };
+  // Redraws the save button when the ticket runs out, so that it stops saying
+  // "Save" (which would skip Twitch) once a press would need Twitch again.
+  var twExpiry = 0;
   /* What the tab last said under its head: a key of this page's dictionary,
      or one of the Config panel's (twL), and how it reads. */
   var twSayKey = "";
@@ -14695,6 +14718,8 @@
     twEdit.ticket = ticket;
     twEdit.ebs = loginEbs();
     twEdit.until = Date.now() + ttl - 20000;
+    clearTimeout(twExpiry);
+    twExpiry = setTimeout(function () { twExpiry = 0; twMarks(); }, Math.max(0, twEdit.until - Date.now()) + 50);
     if (!twEdit.draft && twState.v) twEdit.draft = twClone(twState.v);
     twSayIt("");
     renderTw();
@@ -14915,7 +14940,8 @@
     // The rail: the goal, or that the shutter is stopped. Nothing until read.
     var railText = sum.rail === "paused" ? t("tw.rail.paused")
       : sum.rail === "goal" ? t("tw.rail.goal", { n: sum.goal.toLocaleString() })
-      : twState.status === "unpaired" ? t("nav.todo") : "";
+      // Not paired: the pairing's own state beside it already says so.
+      : "";
     setRailState("rTwSt", railText, false);
     $("rTwSt").setAttribute("data-warn", sum.cd === "stale" ? "1" : "0");
 
@@ -14925,7 +14951,8 @@
     el.twAgain.disabled = twState.status === "reading" || twState.status === "unpaired" || twEdit.saving;
     var why = { unpaired: "tw.unpaired", cut: "tw.cut", fail: "tw.fail" }[twState.status];
     el.twWhy.hidden = !why || !!base;
-    el.twWhy.textContent = why ? t(why) : "";
+    // tw.cut names the pairing section above it, in this same tab.
+    el.twWhy.textContent = why ? t(why, { s: t("s.ext") }) : "";
 
     // Where the focus was, so a redraw after a press leaves it on the same control.
     var had = document.activeElement && el.twBody.contains(document.activeElement)
