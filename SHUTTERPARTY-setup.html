@@ -442,6 +442,17 @@
      else: no dimming, no bubble, no pulse. The rail marks the tab it is in. */
   [data-next]:not(.railBtn) { outline: 2px solid rgb(var(--pre-rgb)); outline-offset: 3px; border-radius: var(--r); }
   .railBtn[data-next] { box-shadow: inset 3px 0 0 rgb(var(--pre-rgb)); }
+  .fill {
+    display: flex; flex-direction: column; gap: 8px;
+    padding: 12px 14px;
+    border-radius: var(--r);
+    background: rgba(217, 160, 62, .13);
+    border: 1px solid var(--warn);
+    max-width: 78ch;
+  }
+  .fill > * { margin: 0; }
+  .fillHead { color: var(--warn); font-weight: 700; font-size: 14px; }
+  .fillSteps { padding-left: 1.4em; display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink); }
   .notice {
     margin: 0;
     padding: 9px 13px;
@@ -1212,6 +1223,23 @@
             <button class="mini" id="btnShot" disabled></button>
           </div>
           <p class="note good" id="buildReady" hidden></p>
+          <!-- The capture scene, empty or photographing black: the second half
+               of step 5, and the setup does not go on without it
+               (docs/capture-fill-plan.md). The scene is filled in OBS; this
+               page looks again by itself (55-what-obs-has.js recheckFill). -->
+          <div class="fill" id="fill" role="status" hidden>
+            <p class="fillHead" id="fillHead"></p>
+            <p class="note" id="fillWholeFix" hidden></p>
+            <ol class="fillSteps">
+              <li id="fill1"></li>
+              <li id="fill2"></li>
+              <li id="fill3"></li>
+            </ol>
+            <p class="note" id="fillWhole"></p>
+            <p class="note" id="fillDark" hidden></p>
+            <p class="note" id="fillAuto"></p>
+            <div class="btns"><button class="mini" id="btnFillCheck"></button></div>
+          </div>
           <!-- The vertical source, in one line, and only once it exists
                (60-building-the-pieces.js renderBuildState). Before the button
                is pressed it would read as a second thing to set up; after it,
@@ -1895,6 +1923,21 @@
       "help.pw.3": "下の「パスワード」欄に貼り付けて「接続」を押す",
       "next.connect": "次: ステップ 3 — OBS に接続する",
       "next.build": "次: ステップ 5 — 撮影用シーンとオーバーレイを作成する",
+      "next.fill": "次: ステップ 5 — 撮影用シーンに写すものを入れる",
+      "start.whyBuild": "撮影用シーンとオーバーレイを作成すると進めます",
+      "start.whyFill": "撮影用シーンに写すものを入れると進めます",
+      "fill.hEmpty": "撮影用シーン「{c}」が空です。このままでは写真が真っ暗になります",
+      "fill.hDark": "撮影用シーン「{c}」を撮ると、いまは真っ暗です",
+      "fill.wholeFix": "OBS で「{c}」から「{s}」を外してください。配信シーンにあるカメラやアバターは、下の手順で 1 つずつ入れます。",
+      "fill.hWhole": "撮影用シーン「{c}」に「{s}」が入っています。配信シーンやオーバーレイが入っていると、写真に前の写真やカウントダウンが写り込みます",
+      "start.whyWhole": "撮影用シーンから配信シーンを外すと進めます",
+      "fill.1": "OBS の「シーン」の一覧で「{c}」をクリックします。",
+      "fill.2": "「ソース」の「+」をクリックし、写したいものと同じ種類（映像キャプチャデバイス・ゲームキャプチャ・画像など）を選びます。",
+      "fill.3": "「既存を追加」を選び、配信シーンで使っているカメラやアバターを選んで「OK」をクリックします。「新規作成」で同じカメラをもう 1 つ作ると、カメラが使用中のため真っ暗に写ります。",
+      "fill.whole": "配信シーンを丸ごと入れないでください。オーバーレイも入るので、写真に前の写真やカウントダウンが写り込みます。",
+      "fill.dark": "入っているもの（{n}）が何も写っていません。目のアイコンがオンになっているか、キャンバスの外に置いていないか、カメラを「新規作成」で足していないかを確かめてください。",
+      "fill.auto": "OBS で入れると、このページが自動でもう一度確かめます。",
+      "fill.check": "もう一度確かめる",
       "next.gate": "次: ステップ 4 — ボタンが有効になるシーンを決める",
       "next.pair": "次: ステップ 6・7 — Twitch で拡張機能を入れて、ここでログインして連携する",
       "next.push": "次: ステップ 8 — OBS に反映する",
@@ -2382,6 +2425,21 @@
       "help.pw.3": "Paste it into Password below and press Connect",
       "next.connect": "Next: Step 3 — connect to OBS",
       "next.build": "Next: Step 5 — create the capture scene and overlay",
+      "next.fill": "Next: Step 5 — add what to photograph to the capture scene",
+      "start.whyBuild": "Create the capture scene and overlay to continue",
+      "start.whyFill": "Add what to photograph to the capture scene to continue",
+      "fill.hEmpty": "The capture scene \"{c}\" is empty. Photos taken now will be completely black.",
+      "fill.hDark": "The capture scene \"{c}\" is completely black right now.",
+      "fill.wholeFix": "In OBS, remove \"{s}\" from \"{c}\". Then add the camera or avatar from your streaming scene on its own, following the steps below.",
+      "fill.hWhole": "The capture scene \"{c}\" contains \"{s}\". If your streaming scene or the overlay is in it, earlier photos and the countdown will appear in your photos.",
+      "start.whyWhole": "Remove the streaming scene from the capture scene to continue",
+      "fill.1": "In OBS, click \"{c}\" in the \"Scenes\" list.",
+      "fill.2": "Click \"+\" under \"Sources\" and choose the same type as what you want to photograph (for example, \"Video Capture Device\", \"Game Capture\" or \"Image\").",
+      "fill.3": "Select \"Add Existing\", choose the camera or avatar you use in your streaming scene, and click \"OK\". If you use \"Create new\" to add the same camera again, it will be black because the camera is already in use.",
+      "fill.whole": "Please don't add your whole streaming scene. It contains the overlay, so earlier photos and the countdown would appear in your photos.",
+      "fill.dark": "The items in this scene ({n}) aren't showing up. Check that the eye icon is on, that they are placed inside the canvas, and that you didn't add your camera with \"Create new\".",
+      "fill.auto": "Once you add it in OBS, this page will check again automatically.",
+      "fill.check": "Check again",
       "next.gate": "Next: Step 4 — choose when the button works",
       "next.pair": "Next: Steps 6 and 7 — install the extension on Twitch, then log in here to pair",
       "next.push": "Next: Step 8 — apply to OBS",
@@ -2869,6 +2927,21 @@
       "help.pw.3": "Pégala en Contraseña, abajo, y pulsa Conectar",
       "next.connect": "Siguiente: Paso 3 — conectar con OBS",
       "next.build": "Siguiente: Paso 5 — crear la escena de captura y la superposición",
+      "next.fill": "Siguiente: Paso 5 — añadir a la escena de captura lo que quieres fotografiar",
+      "start.whyBuild": "Crea la escena de captura y la superposición para continuar",
+      "start.whyFill": "Añade a la escena de captura lo que quieres fotografiar para continuar",
+      "fill.hEmpty": "La escena de captura «{c}» está vacía. Las fotos que se tomen ahora saldrán totalmente negras.",
+      "fill.hDark": "La escena de captura «{c}» sale totalmente negra ahora mismo.",
+      "fill.wholeFix": "En OBS, quita «{s}» de «{c}». Después añade por separado la cámara o el avatar de tu escena de directo siguiendo los pasos de abajo.",
+      "fill.hWhole": "La escena de captura «{c}» contiene «{s}». Si contiene tu escena de directo o la superposición, en tus fotos saldrán las fotos anteriores y la cuenta atrás.",
+      "start.whyWhole": "Quita la escena de directo de la escena de captura para continuar",
+      "fill.1": "En OBS, haz clic en «{c}» en la lista de escenas.",
+      "fill.2": "Haz clic en «+» debajo de la lista de fuentes y elige el mismo tipo que lo que quieres fotografiar (por ejemplo, el dispositivo de captura de vídeo o la captura de juego).",
+      "fill.3": "Elige la opción de añadir una fuente existente, selecciona la cámara o el avatar que usas en tu escena de directo y confirma. Si creas una fuente nueva con la misma cámara, saldrá negra porque la cámara ya está en uso.",
+      "fill.whole": "No añadas tu escena de directo entera. Contiene la superposición, así que en tus fotos saldrían las fotos anteriores y la cuenta atrás.",
+      "fill.dark": "No se ve nada de lo que hay en esta escena ({n}). Comprueba que el icono del ojo esté activado, que esté dentro del lienzo y que no hayas añadido la cámara como fuente nueva.",
+      "fill.auto": "Cuando lo añadas en OBS, esta página lo comprobará de nuevo automáticamente.",
+      "fill.check": "Comprobar de nuevo",
       "next.gate": "Siguiente: Paso 4 — elegir cuándo funciona el botón",
       "next.pair": "Siguiente: Pasos 6 y 7 — instalar la extensión en Twitch e iniciar sesión aquí para vincular",
       "next.push": "Siguiente: Paso 8 — aplicar en OBS",
@@ -3356,6 +3429,21 @@
       "help.pw.3": "Cole em Senha, abaixo, e clique em Conectar",
       "next.connect": "Próximo: Passo 3 — conectar ao OBS",
       "next.build": "Próximo: Passo 5 — criar a cena de captura e a sobreposição",
+      "next.fill": "Próximo: Passo 5 — colocar na cena de captura o que deve ser fotografado",
+      "start.whyBuild": "Crie a cena de captura e a sobreposição para continuar",
+      "start.whyFill": "Coloque na cena de captura o que deve ser fotografado para continuar",
+      "fill.hEmpty": "A cena de captura “{c}” está vazia. As fotos tiradas agora sairão totalmente pretas.",
+      "fill.hDark": "A cena de captura “{c}” está saindo totalmente preta agora.",
+      "fill.wholeFix": "No OBS, tire “{s}” de “{c}”. Depois coloque separadamente a câmera ou o avatar da cena da live, seguindo os passos abaixo.",
+      "fill.hWhole": "A cena de captura “{c}” contém “{s}”. Se a cena da live ou a sobreposição estiver nela, as fotos anteriores e a contagem regressiva vão aparecer nas suas fotos.",
+      "start.whyWhole": "Tire a cena da live da cena de captura para continuar",
+      "fill.1": "No OBS, clique em “{c}” na lista de cenas.",
+      "fill.2": "Clique em “+” abaixo da lista de fontes e escolha o mesmo tipo do que você quer fotografar (por exemplo, o dispositivo de captura de vídeo ou a captura de jogo).",
+      "fill.3": "Escolha a opção de adicionar uma fonte existente, selecione a câmera ou o avatar que você usa na cena da live e confirme. Se você criar uma fonte nova com a mesma câmera, ela sairá preta porque a câmera já está em uso.",
+      "fill.whole": "Não coloque a cena da live inteira. Ela contém a sobreposição, então as fotos anteriores e a contagem regressiva apareceriam nas suas fotos.",
+      "fill.dark": "Nada do que está nesta cena ({n}) aparece. Verifique se o ícone do olho está ativado, se a fonte está dentro da tela e se você não adicionou a câmera como fonte nova.",
+      "fill.auto": "Quando você adicionar no OBS, esta página vai verificar de novo automaticamente.",
+      "fill.check": "Verificar de novo",
       "next.gate": "Próximo: Passo 4 — escolher quando o botão funciona",
       "next.pair": "Próximo: Passos 6 e 7 — instalar a extensão na Twitch e entrar aqui para parear",
       "next.push": "Próximo: Passo 8 — aplicar no OBS",
@@ -3843,6 +3931,21 @@
       "help.pw.3": "Unten bei Passwort einfügen und Verbinden drücken",
       "next.connect": "Als Nächstes: Schritt 3 — mit OBS verbinden",
       "next.build": "Als Nächstes: Schritt 5 — Aufnahmeszene und Overlay anlegen",
+      "next.fill": "Als Nächstes: Schritt 5 — der Aufnahmeszene hinzufügen, was fotografiert werden soll",
+      "start.whyBuild": "Lege Aufnahmeszene und Overlay an, um weiterzumachen",
+      "start.whyFill": "Füge der Aufnahmeszene hinzu, was fotografiert werden soll, um weiterzumachen",
+      "fill.hEmpty": "Die Aufnahmeszene „{c}“ ist leer. Fotos, die jetzt gemacht werden, sind komplett schwarz.",
+      "fill.hDark": "Die Aufnahmeszene „{c}“ ist gerade komplett schwarz.",
+      "fill.wholeFix": "Nimm in OBS „{s}“ aus „{c}“. Füge dann die Kamera oder den Avatar aus deiner Streaming-Szene einzeln hinzu, wie unten beschrieben.",
+      "fill.hWhole": "Die Aufnahmeszene „{c}“ enthält „{s}“. Wenn deine Streaming-Szene oder das Overlay darin ist, landen ältere Fotos und der Countdown auf deinen Fotos.",
+      "start.whyWhole": "Nimm die Streaming-Szene aus der Aufnahmeszene, um weiterzumachen",
+      "fill.1": "Klicke in OBS in der Szenenliste auf „{c}“.",
+      "fill.2": "Klicke unter der Quellenliste auf „+“ und wähle denselben Typ wie das, was fotografiert werden soll (zum Beispiel das Videoaufnahmegerät oder die Spielaufnahme).",
+      "fill.3": "Wähle die Option, eine vorhandene Quelle hinzuzufügen, wähle die Kamera oder den Avatar aus deiner Streaming-Szene und bestätige. Wenn du dieselbe Kamera als neue Quelle anlegst, bleibt sie schwarz, weil die Kamera schon benutzt wird.",
+      "fill.whole": "Füge nicht deine ganze Streaming-Szene hinzu. Sie enthält das Overlay, sodass ältere Fotos und der Countdown auf deinen Fotos landen würden.",
+      "fill.dark": "Von dem, was in dieser Szene ist ({n}), ist nichts zu sehen. Prüfe, ob das Augensymbol an ist, ob die Quelle innerhalb der Arbeitsfläche liegt und ob du die Kamera nicht als neue Quelle hinzugefügt hast.",
+      "fill.auto": "Sobald du es in OBS hinzufügst, prüft diese Seite automatisch erneut.",
+      "fill.check": "Erneut prüfen",
       "next.gate": "Als Nächstes: Schritt 4 — festlegen, wann der Button wirkt",
       "next.pair": "Als Nächstes: Schritte 6 und 7 — Erweiterung auf Twitch installieren und hier anmelden, um zu koppeln",
       "next.push": "Als Nächstes: Schritt 8 — in OBS übernehmen",
@@ -4330,6 +4433,21 @@
       "help.pw.3": "Colle-le dans Mot de passe, plus bas, et appuie sur Connecter",
       "next.connect": "Ensuite : Étape 3 — se connecter à OBS",
       "next.build": "Ensuite : Étape 5 — créer la scène de capture et la surcouche",
+      "next.fill": "Ensuite : Étape 5 — ajouter à la scène de capture ce qui doit être photographié",
+      "start.whyBuild": "Créez la scène de capture et la surcouche pour continuer",
+      "start.whyFill": "Ajoutez à la scène de capture ce qui doit être photographié pour continuer",
+      "fill.hEmpty": "La scène de capture « {c} » est vide. Les photos prises maintenant seront entièrement noires.",
+      "fill.hDark": "La scène de capture « {c} » est entièrement noire en ce moment.",
+      "fill.wholeFix": "Dans OBS, retirez « {s} » de « {c} ». Ajoutez ensuite séparément la caméra ou l’avatar de votre scène de stream, en suivant les étapes ci-dessous.",
+      "fill.hWhole": "La scène de capture « {c} » contient « {s} ». Si votre scène de stream ou l’overlay s’y trouve, les photos précédentes et le compte à rebours apparaîtront sur vos photos.",
+      "start.whyWhole": "Retirez la scène de stream de la scène de capture pour continuer",
+      "fill.1": "Dans OBS, cliquez sur « {c} » dans la liste des scènes.",
+      "fill.2": "Cliquez sur « + » sous la liste des sources et choisissez le même type que ce que vous voulez photographier (par exemple le périphérique de capture vidéo ou la capture de jeu).",
+      "fill.3": "Choisissez l’option qui ajoute une source existante, sélectionnez la caméra ou l’avatar de votre scène de stream, puis validez. Si vous créez une nouvelle source avec la même caméra, elle restera noire, car la caméra est déjà utilisée.",
+      "fill.whole": "N’ajoutez pas toute votre scène de stream. Elle contient l’overlay : les photos précédentes et le compte à rebours apparaîtraient sur vos photos.",
+      "fill.dark": "Rien de ce que contient cette scène ({n}) ne s’affiche. Vérifiez que l’icône en forme d’œil est activée, que la source est bien dans le canevas et que vous n’avez pas ajouté la caméra comme nouvelle source.",
+      "fill.auto": "Dès que vous l’ajoutez dans OBS, cette page vérifie de nouveau automatiquement.",
+      "fill.check": "Vérifier de nouveau",
       "next.gate": "Ensuite : Étape 4 — choisir quand le bouton fonctionne",
       "next.pair": "Ensuite : Étapes 6 et 7 — installer l'extension sur Twitch, puis se connecter ici pour associer",
       "next.push": "Ensuite : Étape 8 — appliquer dans OBS",
@@ -4817,6 +4935,21 @@
       "help.pw.3": "Incollala in Password qui sotto e premi Connetti",
       "next.connect": "Prossimo: Passo 3 — collegarsi a OBS",
       "next.build": "Prossimo: Passo 5 — creare la scena di cattura e l'overlay",
+      "next.fill": "Prossimo: Passo 5 — aggiungere alla scena di cattura ciò che va fotografato",
+      "start.whyBuild": "Crea la scena di cattura e l'overlay per continuare",
+      "start.whyFill": "Aggiungi alla scena di cattura ciò che va fotografato per continuare",
+      "fill.hEmpty": "La scena di cattura «{c}» è vuota. Le foto scattate ora saranno completamente nere.",
+      "fill.hDark": "La scena di cattura «{c}» in questo momento è completamente nera.",
+      "fill.wholeFix": "In OBS, togli «{s}» da «{c}». Poi aggiungi separatamente la videocamera o l’avatar della scena della diretta, seguendo i passi qui sotto.",
+      "fill.hWhole": "La scena di cattura «{c}» contiene «{s}». Se dentro c’è la scena della diretta o l’overlay, le foto precedenti e il conto alla rovescia compariranno nelle tue foto.",
+      "start.whyWhole": "Togli la scena della diretta dalla scena di cattura per continuare",
+      "fill.1": "In OBS, fai clic su «{c}» nell’elenco delle scene.",
+      "fill.2": "Fai clic su «+» sotto l’elenco delle fonti e scegli lo stesso tipo di ciò che vuoi fotografare (per esempio il dispositivo di cattura video o la cattura di gioco).",
+      "fill.3": "Scegli l’opzione per aggiungere una fonte esistente, seleziona la videocamera o l’avatar che usi nella scena della diretta e conferma. Se crei una nuova fonte con la stessa videocamera, resterà nera perché la videocamera è già in uso.",
+      "fill.whole": "Non aggiungere tutta la scena della diretta. Contiene l’overlay, quindi le foto precedenti e il conto alla rovescia comparirebbero nelle tue foto.",
+      "fill.dark": "Non si vede nulla di ciò che c’è in questa scena ({n}). Controlla che l’icona dell’occhio sia attiva, che la fonte sia dentro l’area di lavoro e di non aver aggiunto la videocamera come nuova fonte.",
+      "fill.auto": "Quando la aggiungi in OBS, questa pagina controlla di nuovo da sola.",
+      "fill.check": "Controlla di nuovo",
       "next.gate": "Prossimo: Passo 4 — scegliere quando funziona il pulsante",
       "next.pair": "Prossimo: Passi 6 e 7 — installare l'estensione su Twitch, poi accedere qui per collegare",
       "next.push": "Prossimo: Passo 8 — applicare a OBS",
@@ -5304,6 +5437,21 @@
       "help.pw.3": "아래 「비밀번호」 칸에 붙여 넣고 「연결」을 누른다",
       "next.connect": "다음: 3단계 — OBS 에 연결",
       "next.build": "다음: 5단계 — 촬영용 장면과 오버레이 만들기",
+      "next.fill": "다음: 5단계 — 촬영용 장면에 찍을 것 넣기",
+      "start.whyBuild": "촬영용 장면과 오버레이를 만들면 다음으로 넘어갈 수 있습니다",
+      "start.whyFill": "촬영용 장면에 찍을 것을 넣으면 다음으로 넘어갈 수 있습니다",
+      "fill.hEmpty": "촬영용 장면 “{c}”이(가) 비어 있습니다. 이대로라면 사진이 새까맣게 나옵니다.",
+      "fill.hDark": "지금 촬영용 장면 “{c}”을(를) 찍으면 새까맣게 나옵니다.",
+      "fill.wholeFix": "OBS에서 “{c}”에서 “{s}”을(를) 빼 주세요. 방송 장면에 있는 카메라나 아바타는 아래 순서대로 하나씩 넣습니다.",
+      "fill.hWhole": "촬영용 장면 “{c}”에 “{s}”이(가) 들어 있습니다. 방송 장면이나 오버레이가 들어 있으면 이전 사진과 카운트다운이 사진에 찍힙니다.",
+      "start.whyWhole": "촬영용 장면에서 방송 장면을 빼면 다음으로 넘어갈 수 있습니다",
+      "fill.1": "OBS의 장면 목록에서 “{c}”을(를) 클릭합니다.",
+      "fill.2": "소스 목록 아래의 “+”를 클릭하고, 찍고 싶은 것과 같은 종류(예: 비디오 캡처 장치, 게임 캡처)를 고릅니다.",
+      "fill.3": "기존 소스를 추가하는 옵션을 고른 뒤, 방송 장면에서 쓰는 카메라나 아바타를 선택하고 확인합니다. 같은 카메라를 새 소스로 하나 더 만들면, 카메라가 이미 사용 중이라 새까맣게 나옵니다.",
+      "fill.whole": "방송 장면을 통째로 넣지 마세요. 오버레이까지 들어가서 이전 사진과 카운트다운이 사진에 찍힙니다.",
+      "fill.dark": "장면에 들어 있는 것({n})이 아무것도 보이지 않습니다. 눈 아이콘이 켜져 있는지, 캔버스 밖에 두지 않았는지, 카메라를 새 소스로 추가하지 않았는지 확인하세요.",
+      "fill.auto": "OBS에서 넣으면 이 페이지가 자동으로 다시 확인합니다.",
+      "fill.check": "다시 확인",
       "next.gate": "다음: 4단계 — 버튼이 작동하는 장면 정하기",
       "next.pair": "다음: 6·7단계 — Twitch 에서 확장 프로그램을 설치하고, 여기에서 로그인해 연동하기",
       "next.push": "다음: 8단계 — OBS 에 반영",
@@ -5791,6 +5939,21 @@
       "help.pw.3": "粘贴到下面的「密码」栏，然后点「连接」",
       "next.connect": "下一步：第 3 步 — 连接 OBS",
       "next.build": "下一步：第 5 步 — 创建拍摄用场景和叠加层",
+      "next.fill": "下一步：第 5 步 — 把要拍的东西放进拍摄用场景",
+      "start.whyBuild": "创建拍摄用场景和叠加层后才能继续",
+      "start.whyFill": "把要拍的东西放进拍摄用场景后才能继续",
+      "fill.hEmpty": "拍摄用场景“{c}”是空的。这样拍出的照片会全黑。",
+      "fill.hDark": "现在拍摄用场景“{c}”拍出来是全黑的。",
+      "fill.wholeFix": "请在 OBS 中把“{s}”从“{c}”里移除。然后按下面的步骤，单独放入直播场景里的摄像头或虚拟形象。",
+      "fill.hWhole": "拍摄用场景“{c}”里有“{s}”。如果放进了直播场景或叠加层，照片里会拍进之前的照片和倒数。",
+      "start.whyWhole": "把直播场景从拍摄用场景中移除后才能继续",
+      "fill.1": "在 OBS 的场景列表中点击“{c}”。",
+      "fill.2": "点击来源列表下方的“+”，选择与想拍的东西相同的类型（例如视频采集设备、游戏采集）。",
+      "fill.3": "选择添加现有来源的选项，选中你在直播场景里使用的摄像头或虚拟形象并确认。如果用同一个摄像头再新建一个来源，摄像头已被占用，拍出来会是全黑的。",
+      "fill.whole": "请不要把整个直播场景放进去。它包含叠加层，照片里会拍进之前的照片和倒数。",
+      "fill.dark": "场景里的东西（{n}）一个也没有显示出来。请确认眼睛图标是打开的、来源没有放在画布外面，并且摄像头不是用新建来源的方式添加的。",
+      "fill.auto": "在 OBS 里放进去后，这个页面会自动再确认一次。",
+      "fill.check": "再确认一次",
       "next.gate": "下一步：第 4 步 — 决定按钮在哪些场景有效",
       "next.pair": "下一步：第 6、7 步 — 在 Twitch 安装扩展，然后在这里登录来配对",
       "next.push": "下一步：第 8 步 — 应用到 OBS",
@@ -6278,6 +6441,21 @@
       "help.pw.3": "Вставьте его в поле «Пароль» ниже и нажмите «Подключить»",
       "next.connect": "Далее: Шаг 3 — подключиться к OBS",
       "next.build": "Далее: Шаг 5 — создать сцену съёмки и оверлей",
+      "next.fill": "Далее: Шаг 5 — добавить в сцену съёмки то, что нужно фотографировать",
+      "start.whyBuild": "Создайте сцену съёмки и оверлей, чтобы продолжить",
+      "start.whyFill": "Добавьте в сцену съёмки то, что нужно фотографировать, чтобы продолжить",
+      "fill.hEmpty": "Сцена для съёмки «{c}» пуста. Фото, снятые сейчас, будут полностью чёрными.",
+      "fill.hDark": "Сцена для съёмки «{c}» сейчас полностью чёрная.",
+      "fill.wholeFix": "В OBS уберите «{s}» из «{c}». Затем добавьте отдельно камеру или аватар из сцены для трансляции, как описано ниже.",
+      "fill.hWhole": "Сцена для съёмки «{c}» содержит «{s}». Если в ней сцена для трансляции или оверлей, на ваших фото окажутся прошлые фото и обратный отсчёт.",
+      "start.whyWhole": "Уберите сцену для трансляции из сцены съёмки, чтобы продолжить",
+      "fill.1": "В OBS нажмите «{c}» в списке сцен.",
+      "fill.2": "Нажмите «+» под списком источников и выберите тот же тип, что и то, что вы хотите фотографировать (например, устройство захвата видео или захват игры).",
+      "fill.3": "Выберите вариант добавления существующего источника, выберите камеру или аватар из сцены для трансляции и подтвердите. Если создать новый источник с той же камерой, он будет чёрным, потому что камера уже занята.",
+      "fill.whole": "Не добавляйте сцену для трансляции целиком. В ней есть оверлей, поэтому на ваших фото окажутся прошлые фото и обратный отсчёт.",
+      "fill.dark": "Ничего из того, что есть в этой сцене ({n}), не видно. Проверьте, что значок глаза включён, что источник находится внутри холста и что камера не добавлена как новый источник.",
+      "fill.auto": "Как только вы добавите это в OBS, страница сама проверит ещё раз.",
+      "fill.check": "Проверить ещё раз",
       "next.gate": "Далее: Шаг 4 — выбрать, когда работает кнопка",
       "next.pair": "Далее: Шаги 6 и 7 — установить расширение в Twitch и войти здесь, чтобы связать",
       "next.push": "Далее: Шаг 8 — применить в OBS",
@@ -6765,6 +6943,21 @@
       "help.pw.3": "Wklej je w pole Hasło poniżej i naciśnij Połącz",
       "next.connect": "Dalej: Krok 3 — połącz z OBS",
       "next.build": "Dalej: Krok 5 — utwórz scenę do zdjęć i nakładkę",
+      "next.fill": "Dalej: Krok 5 — dodaj do sceny do zdjęć to, co ma być fotografowane",
+      "start.whyBuild": "Utwórz scenę do zdjęć i nakładkę, aby przejść dalej",
+      "start.whyFill": "Dodaj do sceny do zdjęć to, co ma być fotografowane, aby przejść dalej",
+      "fill.hEmpty": "Scena do zdjęć „{c}” jest pusta. Zdjęcia zrobione teraz będą całkiem czarne.",
+      "fill.hDark": "Scena do zdjęć „{c}” jest teraz całkiem czarna.",
+      "fill.wholeFix": "W OBS usuń „{s}” ze sceny „{c}”. Potem dodaj osobno kamerę lub awatara ze sceny transmisji, według kroków poniżej.",
+      "fill.hWhole": "Scena do zdjęć „{c}” zawiera „{s}”. Jeśli jest w niej scena transmisji albo nakładka, na zdjęciach pojawią się poprzednie zdjęcia i odliczanie.",
+      "start.whyWhole": "Usuń scenę transmisji ze sceny do zdjęć, aby przejść dalej",
+      "fill.1": "W OBS kliknij „{c}” na liście scen.",
+      "fill.2": "Kliknij „+” pod listą źródeł i wybierz ten sam typ co to, co chcesz fotografować (na przykład urządzenie przechwytywania wideo albo przechwytywanie gry).",
+      "fill.3": "Wybierz opcję dodania istniejącego źródła, zaznacz kamerę lub awatara, których używasz w scenie transmisji, i potwierdź. Jeśli utworzysz nowe źródło z tą samą kamerą, będzie czarne, bo kamera jest już w użyciu.",
+      "fill.whole": "Nie dodawaj całej sceny transmisji. Zawiera nakładkę, więc na zdjęciach pojawiłyby się poprzednie zdjęcia i odliczanie.",
+      "fill.dark": "Nic z tego, co jest w tej scenie ({n}), nie jest widoczne. Sprawdź, czy ikona oka jest włączona, czy źródło leży wewnątrz płótna i czy kamera nie została dodana jako nowe źródło.",
+      "fill.auto": "Gdy dodasz to w OBS, ta strona sama sprawdzi jeszcze raz.",
+      "fill.check": "Sprawdź jeszcze raz",
       "next.gate": "Dalej: Krok 4 — wybierz, kiedy działa przycisk",
       "next.pair": "Dalej: Kroki 6 i 7 — zainstaluj rozszerzenie na Twitchu i zaloguj się tutaj, aby sparować",
       "next.push": "Dalej: Krok 8 — zastosuj w OBS",
@@ -7252,6 +7445,21 @@
       "help.pw.3": "Aşağıdaki Parola alanına yapıştırıp Bağlan'a basın",
       "next.connect": "Sıradaki: Adım 3 — OBS'ye bağlan",
       "next.build": "Sıradaki: Adım 5 — çekim sahnesini ve katmanı oluştur",
+      "next.fill": "Sıradaki: Adım 5 — çekim sahnesine fotoğraflanacak şeyi ekle",
+      "start.whyBuild": "Devam etmek için çekim sahnesini ve katmanı oluşturun",
+      "start.whyFill": "Devam etmek için çekim sahnesine fotoğraflanacak şeyi ekleyin",
+      "fill.hEmpty": "“{c}” çekim sahnesi boş. Şimdi çekilen fotoğraflar tamamen siyah olur.",
+      "fill.hDark": "“{c}” çekim sahnesi şu anda tamamen siyah.",
+      "fill.wholeFix": "OBS’de “{s}” öğesini “{c}” sahnesinden çıkarın. Sonra yayın sahnenizdeki kamerayı veya avatarı aşağıdaki adımlarla tek tek ekleyin.",
+      "fill.hWhole": "“{c}” çekim sahnesinde “{s}” var. İçinde yayın sahneniz veya katman varsa önceki fotoğraflar ve geri sayım fotoğraflarınıza girer.",
+      "start.whyWhole": "Devam etmek için yayın sahnesini çekim sahnesinden çıkarın",
+      "fill.1": "OBS’de sahne listesinde “{c}” öğesine tıklayın.",
+      "fill.2": "Kaynak listesinin altındaki “+” düğmesine tıklayın ve fotoğraflamak istediğiniz şeyle aynı türü seçin (örneğin video yakalama aygıtı veya oyun yakalama).",
+      "fill.3": "Var olan bir kaynağı ekleme seçeneğini seçin, yayın sahnenizde kullandığınız kamerayı veya avatarı seçip onaylayın. Aynı kamerayla yeni bir kaynak oluşturursanız, kamera zaten kullanımda olduğu için siyah görünür.",
+      "fill.whole": "Yayın sahnenizin tamamını eklemeyin. İçinde katman olduğu için önceki fotoğraflar ve geri sayım fotoğraflarınıza girer.",
+      "fill.dark": "Bu sahnedeki hiçbir şey ({n}) görünmüyor. Göz simgesinin açık olduğunu, kaynağın tuvalin içinde olduğunu ve kamerayı yeni kaynak olarak eklemediğinizi kontrol edin.",
+      "fill.auto": "OBS’de eklediğinizde bu sayfa otomatik olarak yeniden kontrol eder.",
+      "fill.check": "Yeniden kontrol et",
       "next.gate": "Sıradaki: Adım 4 — düğmenin ne zaman çalışacağını seç",
       "next.pair": "Sıradaki: Adım 6 ve 7 — uzantıyı Twitch'te yükle ve eşleştirmek için burada giriş yap",
       "next.push": "Sıradaki: Adım 8 — OBS'ye uygula",
@@ -7729,7 +7937,7 @@
      hash of this page with the next line held still, so it changes whenever
      either page does. tools/build-pages.mjs writes it. */
   /* @generated setup-stamp — この行を除いた設定ページの中身。手で書き換えない */
-  var SETUP_STAMP = "su-477de2fd82c1";
+  var SETUP_STAMP = "su-bc8c3bab4cfd";
   /* @end setup-stamp */
 
   /* The languages, in their own names. A list of translated language names
@@ -8847,6 +9055,7 @@
     connect: $("btnConnect"),
     build: $("btnBuild"), refresh: $("btnRefresh"), shot: $("btnShot"),
     buildReady: $("buildReady"), dest: $("dest"), noHost: $("noHost"), nVertical: $("nVertical"), notice: $("notice"), onAir: $("onAir"), contents: $("contents"), preview: $("preview"),
+    fill: $("fill"), fillHead: $("fillHead"), fillDark: $("fillDark"), fillCheck: $("btnFillCheck"),
     capName: $("capName"), newSrcName: $("newSrcName"), newSrcScene: $("newSrcScene"),
     // The special scenes (87-special-scenes.js): one row each for B and C.
     lTierB: $("lTierB"), tierBFrom: $("tierBFrom"), tierBMake: $("btnTierB"), hTierB: $("hTierB"),
@@ -9021,6 +9230,8 @@
     setText("sTry", "s.try");
     setText("nTryPane", "n.try");
     setText("nTryShot", "n.tryShot");
+    // The capture scene's box, in the new language (55-what-obs-has.js fillIs).
+    if (capFillFor) fillIs(capFillFor, capFill, capFillList, capFillWhole);
     setText("scenesWait", "n.scenesWait");
     setText("sIrl", "s.irl");
     setText("nIrl", "n.irl");
@@ -9522,8 +9733,10 @@
 
   /* One step on screen at a time.
    *
-   * Only the first step holds the way forward shut: steps 4 and 5 are
-   * conversations with OBS and have nothing in them until it answers. Pairing
+   * Steps 3 and 5 hold the way forward shut: 3 until OBS answers, 5 until
+   * the capture scene is built and has something in it to photograph
+   * (docs/capture-fill-plan.md). Step 4 does not: one choice there is not the
+   * end of choosing. Pairing
    * and the write can be left for later, so Next goes past them. The reason
    * Next will not go is said beside it — a button that is merely dead does
    * not say what it is waiting for. */
@@ -9537,7 +9750,9 @@
   // The cursor still to be put on the step's next thing (see applyView).
   var dlgFocusDue = false;
   function firstUndone() {
-    var at = STEP_ORDER.indexOf(setupNext());
+    var k = setupNext();
+    // Filling the capture scene is the second half of step 5.
+    var at = STEP_ORDER.indexOf(k === "fill" ? "build" : k);
     return at === -1 ? DLG.length - 1 : at;
   }
   /* Connected, said where it was asked for, then on to what is next.
@@ -9610,8 +9825,16 @@
     var last = dlgAt === DLG.length - 1;
     el.dlgNext.hidden = last;
     el.dlgDone.hidden = !last;
-    el.dlgNext.disabled = dlgAt === 0 && !identified;
-    el.dlgWhy.hidden = last || !el.dlgNext.disabled;
+    // Step 5 holds the way on too, since 2026-12-16: built, and with
+    // something in the capture scene to photograph. Not knowing (an older
+    // obs-websocket) holds nothing (docs/capture-fill-plan.md).
+    var why = dlgAt === 0 && !identified ? 1
+      : dlgAt === 2 && identified && !(target && cfg.src) ? 2
+      : dlgAt === 2 && identified && fillMissing() ? 3
+      : 0;
+    el.dlgNext.disabled = !!why;
+    if (why) el.dlgWhy.textContent = t(why === 1 ? "start.why" : why === 2 ? "start.whyBuild" : capFill === "whole" ? "start.whyWhole" : "start.whyFill");
+    el.dlgWhy.hidden = last || !why;
     // The same target the chip goes to (48-the-log.js goNext), when it is on
     // this step; the write is pressed here through step 8's own button.
     // Put back on every repaint until the broadcaster touches the dialog: a
@@ -9883,11 +10106,16 @@
    * into the scenes chosen here, so asking for them after it left the overlay
    * in one scene and the button working in others
    * (docs/overlay-in-scene-plan.md 段 0).
+   *
+   * The capture scene with something in it since 2026-12-16: built and left
+   * empty, it was "done" and every photograph was black — the decision of
+   * 2026-09-23 to only mention it, reversed (docs/capture-fill-plan.md).
    */
   function setupNext() {
     if (!identified) return "connect";
     if (String(cfg.gateSet || "") !== "1") return "gate";
     if (!(target && cfg.src)) return "build";
+    if (fillMissing()) return "fill";
     if (!(cfg.ebs && cfg.ch && cfg.ebsToken)) return "pair";
     if (dockState() !== "clean") return "push";
     return "";
@@ -9909,7 +10137,7 @@
     // The scene photographed, by name: the one answer the Scenes tab exists
     // for. Here rather than in renderRail, because building the scenes and
     // answering the gate repaint the readiness and not the whole rail.
-    setRailState("rScenesSt", cfg.src ? cfg.src : t("nav.todo"), !!(cfg.src && String(cfg.gateSet || "") === "1"));
+    setRailState("rScenesSt", cfg.src ? cfg.src : t("nav.todo"), !!(cfg.src && String(cfg.gateSet || "") === "1" && !fillMissing()));
     // Done is not the end of what is worth pointing at: the first time, the
     // one thing left is to see it work — off air, with the thirty-minute
     // window. Suggested once; opening the window is what retires it (ui.triedTest).
@@ -9943,6 +10171,7 @@
     connect: { pane: "obs",    tab: "tabObs",    step: "stepConn",  ring: "btnConnect" },
     gate:    { pane: "scenes", tab: "tabScenes", step: "stepGate",  ring: "stepGate", focus: "gateAll" },
     build:   { pane: "scenes", tab: "tabScenes", step: "stepBuild", ring: "btnBuild" },
+    fill:    { pane: "scenes", tab: "tabScenes", step: "stepBuild", ring: "fill", focus: "btnFillCheck" },
     reload:  { pane: "scenes", tab: "tabScenes", step: "stepBuild", ring: "btnRefresh" },
     pair:    { pane: "tw",     tab: "tabTw",     step: "stepPair",  ring: "btnLogin" },
     push:    { pane: "",       tab: "",          step: "stepPush",  ring: "btnPush" },
@@ -10395,10 +10624,12 @@
      changes state, so every one of them is redrawn here rather than polled. */
 
   function obsEvents() {
-    // None. This page asks OBS questions and gets answers; it never needs to be
-    // told about a change it did not ask for, and a subscription it ignores is
-    // a message it has to be careful not to mistake for a response.
-    return 0;
+    // Scene items only (1 << 7): an item added to, taken out of, or switched
+    // on or off in a scene. The capture scene is filled in OBS, not here, and
+    // step 5 waits for it (55-what-obs-has.js recheckFill). Everything else
+    // this page still asks for. Events arrive as op 5 and never reach the
+    // answers to requests (src/shared/parts/obs-ws.js).
+    return 1 << 7;
   }
 
   /**
@@ -10487,14 +10718,15 @@
     el.pw.focus();
   }
 
-  // Nothing is subscribed to, so nothing arrives. Kept as a function rather
-  // than left out: obsEvents() is one edit away from returning something, and a
-  // missing handler would be a crash at exactly the moment somebody is trying
-  // to find out what OBS is saying.
-  function obsOnEvent(m) {}
+  var FILL_EVENTS = { SceneItemCreated: 1, SceneItemRemoved: 1, SceneItemEnableStateChanged: 1 };
+  function obsOnEvent(m) {
+    var type = m && m.d && m.d.eventType;
+    if (FILL_EVENTS[type]) recheckFill();
+  }
 
   function obsOnClosed() {
     scenesKnown = false;            // ...and neither is anything it said
+    fillForget();
     scenesLoading = false;          // a new connection asks afresh
     stopSceneRetry();
     el.shot.disabled = true;
@@ -10992,18 +11224,36 @@
     at.contents.hidden = true;
     if (!name || !identified || scenes.indexOf(name) === -1) {
       if (role) tierSelfIs(role, false);
+      else fillForget();
       return;
     }
+    var whole = [];
     sceneContainsSelf(name, 0).then(function (found) {
       if (roleScene(role) !== name) return;          // the choice moved on
       var hit = found.length > 0;
       if (role) tierSelfIs(role, hit);
       if (hit) {
         var which = { n: name, s: found.join(", ") };
+        // The capture scene says it in its box (fillIs), where step 5 waits.
         at.notice.textContent = role ? t("tier.self", which) : t("warn.self", which);
-        at.notice.hidden = false;
+        at.notice.hidden = !role;
         log(role ? t("tier.self", which) : t("log.selfinscene", which), "warn");
       }
+      if (role) return;
+      /* A broadcast scene put into the capture scene whole (本人 2026-12-16):
+       * named by the scene, not by the overlay inside it, because the scene
+       * is what is taken out again in OBS. A scene the button works in counts
+       * even without the overlay in it — it is a broadcast scene all the same. */
+      return itemsOf(name, false).then(function (d) {
+        var gates = gateList();
+        var nested = (d.sceneItems || []).filter(function (i) {
+          return i.sceneItemEnabled !== false && i.sourceType === "OBS_SOURCE_TYPE_SCENE";
+        }).map(function (i) { return i.sourceName; });
+        whole = nested.filter(function (n) {
+          return gates.indexOf(n) !== -1 || found.some(function (f) { return f.indexOf(n + " > ") === 0; });
+        });
+        if (!whole.length && hit) whole = found;
+      });
       /* Nothing is said when the overlay is NOT in the scene. That is the
        * good answer, and the sentence for it ("… does not contain this
        * overlay") was read as an error by a broadcaster mid-update
@@ -11014,12 +11264,124 @@
       return sceneContents(name, 0);
     }).then(function (list) {
       if (roleScene(role) !== name || !list) return;
-      at.contents.textContent = list.length
-        ? t("src.contents", { n: list.join(", ") })
-        : t("src.empty");
-      at.contents.hidden = false;
+      if (role) {
+        at.contents.textContent = list.length
+          ? t("src.contents", { n: list.join(", ") })
+          : t("src.empty");
+        at.contents.hidden = false;
+        return;
+      }
+      // The capture scene: empty, dark or showing something. Named contents
+      // are not the answer by themselves — a camera added a second time with
+      // "Create new" is in the list and photographs black, because the device
+      // is already in use by the one in the broadcast scene.
+      if (whole.length) return fillIs(name, "whole", list, whole);
+      if (!list.length) return fillIs(name, "empty", list);
+      return looksDark(name).then(function (dark) {
+        if (roleScene("") !== name) return;
+        fillIs(name, dark === true ? "dark" : "ok", list);
+      });
     }).catch(function () { /* older obs-websocket: skip the check */ });
   }
+
+  /* What the capture scene photographs now (docs/capture-fill-plan.md).
+   *
+   * "" until asked, and whenever the answer could not be had (an older
+   * obs-websocket, a refused screenshot): not knowing holds nothing up.
+   * "empty" and "dark" hold the setup at step 5 (48-the-log.js setupNext) —
+   * the photographs came out black for broadcasters who built the scene and
+   * never put anything into it (本人 2026-12-16). */
+  var capFill = "";
+  var capFillFor = "";
+  var capFillList = [];
+  var capFillWhole = [];
+  var FILL_WORDS = {
+    fill1: "fill.1", fill2: "fill.2", fill3: "fill.3", fillWhole: "fill.whole",
+    fillDark: "fill.dark", fillWholeFix: "fill.wholeFix", fillAuto: "fill.auto", btnFillCheck: "fill.check"
+  };
+  function fillIs(name, k, list, whole) {
+    capFill = k;
+    capFillFor = name;
+    capFillList = list;
+    capFillWhole = whole || [];
+    var bad = k !== "ok";
+    // Under the box only when it is not shown: the box names what is in the
+    // scene itself when that is the question (dark, whole).
+    el.contents.textContent = t("src.contents", { n: list.join(", ") });
+    el.contents.hidden = bad;
+    var words = { c: name, n: list.join(", "), s: capFillWhole.join(", ") };
+    el.fillHead.textContent = t(k === "dark" ? "fill.hDark" : k === "whole" ? "fill.hWhole" : "fill.hEmpty", words);
+    Object.keys(FILL_WORDS).forEach(function (id) {
+      $(id).textContent = t(FILL_WORDS[id], words);
+    });
+    el.fillDark.hidden = k !== "dark";
+    $("fillWholeFix").hidden = k !== "whole";
+    // Said once in the head already when it is what happened.
+    $("fillWhole").hidden = k === "whole";
+    el.fill.hidden = !bad;
+    renderReady();
+  }
+  function fillForget() {
+    capFill = "";
+    capFillFor = "";
+    el.fill.hidden = true;
+  }
+  /** Whether the capture scene is the scene known to hold something to photograph. */
+  function fillMissing() {
+    return capFillFor === cfg.src && (capFill === "empty" || capFill === "dark" || capFill === "whole");
+  }
+
+  /* Dark: every pixel of a small screenshot is black — not dim, black. A JPEG,
+   * as the photograph is: an empty scene, a source switched off or outside
+   * the canvas, or a camera another source is already using, draws nothing,
+   * and nothing comes out of OBS as exactly 0. A camera in a dark room does
+   * not: measured on 本人's OBS (2026-12-16), a dark room with a face just
+   * visible was at most 14 at 64 pixels wide (6 at 32, which is why 32 was
+   * too small), and an empty scene 0 at every width. So the line is 3, far
+   * below any picture and above JPEG's own noise on black. Answers null when
+   * it could not look. */
+  var DARK_W = 64;
+  function looksDark(name) {
+    return request("GetSourceScreenshot", {
+      sourceName: name, imageFormat: "jpg", imageWidth: DARK_W
+    }).then(function (d) {
+      if (!d || !d.imageData) return null;
+      return new Promise(function (ok) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = img.naturalWidth || DARK_W, h = img.naturalHeight || 1;
+            var c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            var g = c.getContext("2d");
+            g.drawImage(img, 0, 0);
+            var px = g.getImageData(0, 0, w, h).data;
+            var lit = 0;
+            for (var i = 0; i < px.length; i += 4) {
+              if (px[i + 3] >= 16 && Math.max(px[i], px[i + 1], px[i + 2]) >= 3) lit++;
+            }
+            ok(lit === 0);
+          } catch (e) { ok(null); }
+        };
+        img.onerror = function () { ok(null); };
+        img.src = d.imageData;
+      });
+    }, function () { return null; });
+  }
+
+  /* Asked again when OBS says an item came, went or was switched on or off,
+   * and when the broadcaster comes back to this page from OBS — a camera freed
+   * by another source sends no event. Gathered: adding one source sends
+   * several. */
+  var refillTimer = null;
+  function recheckFill() {
+    clearTimeout(refillTimer);
+    refillTimer = setTimeout(function () {
+      if (identified && scenesKnown && cfg.src && scenes.indexOf(cfg.src) !== -1) checkCaptureScene(cfg.src);
+    }, 400);
+  }
+  window.addEventListener("focus", recheckFill);
+  el.fillCheck.addEventListener("click", recheckFill);
 
   /* ================= building the pieces in OBS =================
 
