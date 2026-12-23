@@ -2828,7 +2828,7 @@
    * line held still. 手で書き換えない。
    */
   /* @generated build — この行を除いたオーバーレイの中身。手で書き換えない */
-  var BUILD = "sp-876ab9fcd370";
+  var BUILD = "sp-f96f8e4158bf";
   /* @end build */
 
   /**
@@ -4157,7 +4157,7 @@
         cWho.textContent = who;
         var tb = document.createElement("span");
         tb.className = "ctag bits";
-        tb.textContent = bits + " Bits";
+        tb.textContent = bits + " Bits" + (q.get("test") === "1" ? " (test)" : "");
         cCap.insertBefore(tb, cWhen);
       } else if (people > 1) {
         var tp = document.createElement("span");
@@ -4332,6 +4332,7 @@
       "log.keeper.nolock": "このブラウザでは受け持つオーバーレイを決められないので、縦型ではないオーバーレイが保存と Discord への送信をします。同じソースを複製していると二重になります",
       "log.keeper.handed": "保存と Discord への送信は、通常の（縦型ではない）オーバーレイに引き継ぎました",
       "log.cardfail": "枠つきの保存ができませんでした: {m}（写真そのものは撮れています）",
+      "log.tellObsFail": "OBS に知らせられませんでした: {m}（撮影は続けます）",
       "log.cardslow": "カードが「描き終わった」と言わなかったので、この1枚の保存と送信を見送りました（そのまま撮ると前の写真が写ります）",
       "log.cardtoobig": "この写真はカードに渡すには大きすぎたので、保存と送信を見送りました",
       "log.photostore.off": "この環境ではブラウザの保存領域が使えないので、写真を別の渡し方でカードへ送ります（コンタクトシートのファイルは作られません。配信画面には出ます）",
@@ -4426,6 +4427,7 @@
       "log.keeper.nolock": "this browser cannot pick a single overlay, so the non-vertical one saves and posts to Discord. A duplicated source will do both twice",
       "log.keeper.handed": "the saving and the Discord posts have passed to the regular (non-vertical) overlay",
       "log.cardfail": "could not save the framed copy: {m} (the photo itself was taken)",
+      "log.tellObsFail": "could not share with OBS: {m} (shooting continues)",
       "log.cardslow": "the card never said it had drawn, so this photo was neither saved nor sent — photographing it anyway would have captured the previous one",
       "log.cardtoobig": "this photo was too large to hand to the card, so it was neither saved nor sent",
       "log.photostore.off": "this browser cannot use its own storage here, so photos reach the card another way — no contact sheet file is written (it still appears on the broadcast)",
@@ -4521,6 +4523,7 @@
       "log.keeper.nolock": "此浏览器无法选定唯一的叠加层，将由非竖屏叠加层负责保存和发送到 Discord。复制的来源会重复执行",
       "log.keeper.handed": "保存和发送到 Discord 已交给普通（非竖屏）叠加层",
       "log.cardfail": "无法保存带框版本：{m}（照片本身已经拍到）",
+      "log.tellObsFail": "无法通知 OBS：{m}（拍摄继续）",
       "log.cardslow": "卡片没有报告已经绘制完成，因此这张照片未保存也未发送（否则会拍到上一张照片）",
       "log.cardtoobig": "这张照片太大，无法交给卡片，因此未保存也未发送",
       "log.photostore.off": "此环境无法使用浏览器存储，照片会以另一种方式交给卡片（不会生成合辑文件，但仍会出现在直播画面上）",
@@ -4616,6 +4619,7 @@
       "log.keeper.nolock": "este navegador no puede elegir un único overlay; guarda y publica en Discord el que no es vertical. Una fuente duplicada lo hará dos veces",
       "log.keeper.handed": "el guardado y los envíos a Discord han pasado a la superposición normal (no vertical)",
       "log.cardfail": "no se pudo guardar la copia con marco: {m} (la foto en sí se tomó)",
+      "log.tellObsFail": "no se pudo avisar a OBS: {m} (se sigue tomando fotos)",
       "log.cardslow": "la tarjeta no avisó de que había dibujado, así que esta foto no se guardó ni se envió: fotografiarla habría capturado la anterior",
       "log.cardtoobig": "esta foto era demasiado grande para pasarla a la tarjeta, así que no se guardó ni se envió",
       "log.photostore.off": "este navegador no puede usar su almacenamiento aquí, así que las fotos llegan a la tarjeta de otra forma: no se escribe el archivo de la hoja de contactos (sigue apareciendo en la emisión)",
@@ -4711,6 +4715,7 @@
       "log.keeper.nolock": "este navegador não consegue escolher uma única sobreposição; a que não é vertical grava e posta no Discord. Uma fonte duplicada fará tudo duas vezes",
       "log.keeper.handed": "o salvamento e os envios ao Discord passaram para a sobreposição normal (não vertical)",
       "log.cardfail": "não foi possível salvar a cópia com moldura: {m} (a foto em si foi tirada)",
+      "log.tellObsFail": "não foi possível avisar o OBS: {m} (as fotos continuam)",
       "log.cardslow": "o cartão não avisou que havia desenhado, então esta foto não foi salva nem enviada: fotografá-la teria capturado a anterior",
       "log.cardtoobig": "esta foto era grande demais para passar ao cartão, então não foi salva nem enviada",
       "log.photostore.off": "este navegador não pode usar o armazenamento aqui, então as fotos chegam ao cartão de outra forma — o arquivo da folha de contato não é gravado (ela continua aparecendo na transmissão)",
@@ -4806,6 +4811,7 @@
       "log.keeper.nolock": "dieser Browser kann kein einzelnes Overlay festlegen; das nicht vertikale speichert und postet an Discord. Eine duplizierte Quelle tut beides doppelt",
       "log.keeper.handed": "Speichern und Discord-Posts hat das normale (nicht vertikale) Overlay übernommen",
       "log.cardfail": "Kopie mit Rahmen konnte nicht gespeichert werden: {m} (das Foto selbst wurde aufgenommen)",
+      "log.tellObsFail": "OBS konnte nicht benachrichtigt werden: {m} (die Aufnahme läuft weiter)",
       "log.cardslow": "die Karte hat nicht gemeldet, dass sie gezeichnet hat — dieses Foto wurde weder gespeichert noch gesendet, sonst wäre das vorherige aufgenommen worden",
       "log.cardtoobig": "dieses Foto war zu groß für die Karte und wurde weder gespeichert noch gesendet",
       "log.photostore.off": "dieser Browser kann seinen Speicher hier nicht nutzen, daher gelangen Fotos anders zur Karte — es wird keine Kontaktbogen-Datei geschrieben (im Stream erscheint er weiterhin)",
@@ -4901,6 +4907,7 @@
       "log.keeper.nolock": "ce navigateur ne peut pas désigner un seul overlay ; l'overlay non vertical enregistre et publie sur Discord. Une source dupliquée le fera deux fois",
       "log.keeper.handed": "l'enregistrement et les envois vers Discord sont passés à la surcouche normale (non verticale)",
       "log.cardfail": "copie avec cadre impossible à enregistrer : {m} (la photo elle-même a été prise)",
+      "log.tellObsFail": "impossible de prévenir OBS : {m} (les prises continuent)",
       "log.cardslow": "la carte n'a pas signalé qu'elle avait dessiné : cette photo n'a été ni enregistrée ni envoyée, car la photographier aurait capturé la précédente",
       "log.cardtoobig": "cette photo était trop grande pour être passée à la carte : ni enregistrée ni envoyée",
       "log.photostore.off": "ce navigateur ne peut pas utiliser son stockage ici : les photos parviennent à la carte autrement — aucun fichier de planche-contact n'est écrit (elle apparaît toujours à l'antenne)",
@@ -4996,6 +5003,7 @@
       "log.keeper.nolock": "этот браузер не может выбрать один оверлей; сохраняет и отправляет в Discord невертикальный. Дублированный источник сделает всё дважды",
       "log.keeper.handed": "сохранение и отправка в Discord перешли к обычному (не вертикальному) оверлею",
       "log.cardfail": "копию с рамкой сохранить не удалось: {m} (само фото снято)",
+      "log.tellObsFail": "не удалось сообщить OBS: {m} (съёмка продолжается)",
       "log.cardslow": "карточка не сообщила, что отрисовала, поэтому это фото не сохранено и не отправлено — иначе был бы снят предыдущий кадр",
       "log.cardtoobig": "это фото слишком велико, чтобы передать его карточке, — не сохранено и не отправлено",
       "log.photostore.off": "в этой среде хранилище браузера недоступно, поэтому фото попадают в карточку иначе — файл контрольного листа не создаётся (на трансляции он по-прежнему появляется)",
@@ -5091,6 +5099,7 @@
       "log.keeper.nolock": "이 브라우저에서는 맡을 오버레이를 정할 수 없어 세로형이 아닌 오버레이가 저장과 Discord 전송을 합니다. 복제한 소스는 두 번 실행됩니다",
       "log.keeper.handed": "저장과 Discord 전송은 일반 (세로형이 아닌) 오버레이가 이어받았습니다",
       "log.cardfail": "테두리 포함 저장을 하지 못했습니다: {m}(사진 자체는 촬영되었습니다)",
+      "log.tellObsFail": "OBS에 알리지 못했습니다: {m}(촬영은 계속됩니다)",
       "log.cardslow": "카드가 그리기를 마쳤다고 알리지 않아 이 사진은 저장도 전송도 하지 않았습니다 — 그대로 찍으면 이전 사진이 찍힙니다",
       "log.cardtoobig": "이 사진은 카드에 넘기기에 너무 커서 저장과 전송을 건너뛰었습니다",
       "log.photostore.off": "이 환경에서는 브라우저 저장소를 쓸 수 없어 사진을 다른 방법으로 카드에 넘깁니다(콘택트시트 파일은 만들지 않습니다. 방송 화면에는 나옵니다)",
@@ -5186,6 +5195,7 @@
       "log.keeper.nolock": "questo browser non può scegliere un unico overlay; salva e invia a Discord quello non verticale. Una sorgente duplicata lo farà due volte",
       "log.keeper.handed": "il salvataggio e gli invii a Discord sono passati all'overlay normale (non verticale)",
       "log.cardfail": "impossibile salvare la copia con cornice: {m} (la foto è stata scattata)",
+      "log.tellObsFail": "impossibile avvisare OBS: {m} (gli scatti continuano)",
       "log.cardslow": "la scheda non ha segnalato di aver disegnato, quindi questa foto non è stata salvata né inviata: fotografarla avrebbe catturato la precedente",
       "log.cardtoobig": "questa foto era troppo grande per passarla alla scheda: non salvata né inviata",
       "log.photostore.off": "qui il browser non può usare la propria memoria, quindi le foto arrivano alla scheda in altro modo — il file del provino non viene scritto (in diretta compare comunque)",
@@ -5281,6 +5291,7 @@
       "log.keeper.nolock": "ta przeglądarka nie potrafi wybrać jednej nakładki; zapisuje i wysyła na Discord nakładka niepionowa. Zduplikowane źródło zrobi to dwa razy",
       "log.keeper.handed": "zapisywanie i wysyłanie na Discord przejęła zwykła (nie pionowa) nakładka",
       "log.cardfail": "nie udało się zapisać kopii w ramce: {m} (samo zdjęcie zostało zrobione)",
+      "log.tellObsFail": "nie udało się powiadomić OBS: {m} (zdjęcia są robione dalej)",
       "log.cardslow": "karta nie zgłosiła, że narysowała, więc tego zdjęcia nie zapisano ani nie wysłano — inaczej zostałoby uchwycone poprzednie",
       "log.cardtoobig": "to zdjęcie było za duże, by przekazać je karcie — nie zapisano i nie wysłano",
       "log.photostore.off": "w tym środowisku przeglądarka nie może użyć swojej pamięci, więc zdjęcia trafiają do karty inaczej — plik stykówki nie powstaje (na transmisji nadal się pojawia)",
@@ -5376,6 +5387,7 @@
       "log.keeper.nolock": "bu tarayıcı tek bir katman seçemiyor; kaydetmeyi ve Discord'a göndermeyi dikey olmayan katman yapar. Çoğaltılmış bir kaynak ikisini de iki kez yapar",
       "log.keeper.handed": "kaydetme ve Discord'a gönderme normal (dikey olmayan) katmana geçti",
       "log.cardfail": "çerçeveli kopya kaydedilemedi: {m} (fotoğrafın kendisi çekildi)",
+      "log.tellObsFail": "OBS'e haber verilemedi: {m} (çekim devam ediyor)",
       "log.cardslow": "kart çizimi bitirdiğini bildirmediği için bu fotoğraf ne kaydedildi ne gönderildi — yine de çekilseydi bir önceki fotoğraf yakalanırdı",
       "log.cardtoobig": "bu fotoğraf karta verilemeyecek kadar büyüktü; kaydedilmedi ve gönderilmedi",
       "log.photostore.off": "bu ortamda tarayıcı kendi deposunu kullanamıyor, bu yüzden fotoğraflar karta başka yoldan ulaşıyor — kontakt föy dosyası yazılmıyor (yayında yine görünüyor)",
@@ -5972,6 +5984,9 @@
   var SEAL_REALM = "OBS_WEBSOCKET_DATA_REALM_GLOBAL";
   var SEAL_SLOT_KEY = "shutterparty.sealKey";
   var SEAL_SLOT_ACK = "shutterparty.sealAck";
+  // Not the envelope's: what became of a test photograph the setup page asked
+  // for (docs/overlay-test-plan.md). Here because both pages name it.
+  var TEST_SLOT = "shutterparty.testShot";
   var SEAL_CURVE = { name: "ECDH", namedCurve: "P-256" };
 
   function sealB64u(buf) {
@@ -6352,7 +6367,8 @@
     testUntil: "", theme: "liquid", pack: "", packSlots: "",
     discordWebhook: "", discordHook: "", discordSet: "", discordSheet: "0",
     discordPaid: "0", cdPlace: "center", srcB: "", srcBFrom: "",
-    srcC: "", srcCFrom: "", irlChat: "0", irlCd: "0"
+    srcC: "", srcCFrom: "", irlChat: "0", irlCd: "0",
+    tellObs: "0"
   };
   /* @end config-defaults */
 
@@ -6621,7 +6637,10 @@
       // next report (below), and it decides on them at once — a reload here
       // would leave the old answer standing until somebody thought to reload
       // (docs/irl-profile-plan.md §2.2).
-      "irlChat", "irlCd"].forEach(function (k) {
+      "irlChat", "irlCd",
+      // Read at the moment of telling, so turning it off stops it now
+      // (docs/obs-signal-plan.md).
+      "tellObs"].forEach(function (k) {
       if (typeof sent[k] === "string") cfg[k] = sent[k];
     });
     saveCfg(cfg);
@@ -6647,7 +6666,11 @@
     // the reason in the log even when there is no EBS link to report to.
     reportOverlayState();
     discordPrune();              // before the store answers: stop at once
-    takeLiveSecrets(sent).then(discordSettle);
+    // After the secrets: a test photograph may be one to post, with the
+    // webhook this same write brought (63-test-shot.js).
+    // Read now: by then the URL may have been written again.
+    var ask = testAsked();
+    takeLiveSecrets(sent).then(discordSettle).then(function () { testTake(ask); });
   });
 
   /**
@@ -7862,9 +7885,9 @@
   }
   /* ================= what this page leaves in OBS =================
 
-     ackOut is the ONE way this page writes to OBS's persistent data
+     This part is the ONE place this page writes to OBS's persistent data
      (docs/sealed-secrets-plan.md §4.0). Two outputs, independent of each
-     other — neither waits for the other:
+     other — neither waits for the other (a third, testOut, is at the end):
 
        sealKey   the public half of this profile's key pair, put in place every
                  time the socket authenticates, whether or not anything has
@@ -7978,6 +8001,28 @@
         if (ackWaiting === receipt && identified) ackPlace(receipt, attempt + 1);
       }, ACK_BACKOFF[attempt]);
     });
+  }
+
+  /* What became of a test photograph (63-test-shot.js, docs/overlay-test-plan.md):
+   * its id and three words, for the setup page to read. No path, no address,
+   * no name. One write at a time and the newest record last, so "it is on the
+   * wall" cannot land after "it was saved". A write that fails is dropped: the
+   * setup page then says it had no answer, which is true. */
+  var testOutNext = null;
+  var testOutBusy = false;
+
+  function testOut(record) {
+    testOutNext = record;
+    if (!testOutBusy) testOutPlace();
+  }
+
+  function testOutPlace() {
+    var r = testOutNext;
+    testOutNext = null;
+    if (!r || !identified) { testOutBusy = false; return; }
+    testOutBusy = true;
+    request("SetPersistentData", { realm: SEAL_REALM, slotName: TEST_SLOT, slotValue: r })
+      .then(testOutPlace, testOutPlace);
   }
   /* ================= one keeper per machine =================
 
@@ -8176,7 +8221,8 @@
    * a photograph nobody drew is the one whose Bits the EBS puts on the bar.
    */
   function settlePaidShot(paid, drew) {
-    if (!paid) return;
+    // A test photograph was never owed: nobody bought it (63-test-shot.js).
+    if (!paid || isTestPaid(paid)) return;
     paidOwed = Math.max(0, paidOwed - 1);
     updatePaidDraining();
     if (paid.id && paidUnsettled[paid.id]) {
@@ -8283,6 +8329,8 @@
     // A failure on a yes that still stood is news about the scene. One on a
     // yes already withdrawn is not: whoever withdrew it is asking again.
     if (failed && !shotStale(shot)) tierFailed(shot.tier);
+    // A test photograph is in no window; it is taken again on its own.
+    if (shot.test) { testAgain(shot.test); return true; }
     if (shotWindow.paid) {
       var w = shotWindow;
       heldShots.unshift({
@@ -8629,8 +8677,8 @@
     // A special scene's attempt asks the same of ITS target, on its own proof
     // (shotStale). What differs is the way out: it has somewhere else to be
     // photographed, so it is tried again there instead of being settled.
-    if (!shot.tier && proof !== sceneProof) { log(t("log.shotstale"), "warn"); settlePaidShot(paid, false); return; }
-    if (!identified || !sceneOpen() || (!shot.tier && !srcIsScene)) { settlePaidShot(paid, false); return; }
+    if (!shot.tier && proof !== sceneProof) { log(t("log.shotstale"), "warn"); settlePaidShot(paid, false); testFailed(shot); return; }
+    if (!identified || !shotOpen(shot) || (!shot.tier && !srcIsScene)) { settlePaidShot(paid, false); testFailed(shot); return; }
     if (shot.tier && shotStale(shot)) { retryInNormal(shot, people, paid, lit); return; }
     var subject = subjectOf(source);   // this shot's own box (below)
     sceneShot("GetSourceScreenshot", {
@@ -8649,7 +8697,7 @@
       // on air (CLAUDE.md NEVER). Marking it ready would be wrong for the
       // same reason: the probe that clears srcIsScene never runs while
       // captureOk is true.
-      if (shotStale(shot)) { log(t("log.shotstale"), "warn"); return null; }
+      if (shotStale(shot) || (shot.test && !shotOpen(shot))) { log(t("log.shotstale"), "warn"); return null; }
       logShot(t("log.shot", { kb: Math.round(d.imageData.length / 1024) }));
       // "Ready" is a statement about the capture scene, and a special scene's
       // frame says nothing about it either way.
@@ -8657,6 +8705,7 @@
       watchJank("screen x" + people);
       photoNote(d.imageData, d.subject);
       showPhoto(d.imageData, people, paid);
+      testShown(shot, false);
       return d.imageData;
     }).then(function (url) {
       // After the print is on the wall, never before: settling first would let
@@ -8670,13 +8719,16 @@
       // Drawn only when it was shown: a dropped frame (null) never reached
       // the wall, and its buyer gets the bar instead (docs/f17-plan.md).
       if (url) settlePaidShot(paid, true);
-      else if (!retryInNormal(shot, people, paid, lit)) settlePaidShot(paid, false);
-      if (url) fileShot(url, lit, paid);
+      else if (!retryInNormal(shot, people, paid, lit)) { settlePaidShot(paid, false); testFailed(shot); }
+      // A test photograph is in no party's sheet.
+      if (url && shot.test) photoForget(url);
+      else if (url) fileShot(url, lit, paid);
     }, function (e) {
       // A special scene that failed is not the end of the purchase, and not
       // a reason to call the capture scene broken (onCaptureFailed above).
       if (retryInNormal(shot, people, paid, lit, true)) return;
       settlePaidShot(paid, false);
+      testFailed(shot);
       // A failure on a withdrawn yes says nothing about the name now. Marking
       // not-ready here would undo the probe the re-proof already ran.
       if (proof !== sceneProof) { log(t("log.shotstale"), "warn"); return; }
@@ -9823,14 +9875,18 @@
    * What this CANNOT do is take back a request already sent. OBS writes the
    * file, and nothing here can delete one. The line is drawn at issuing a new
    * one.
+   *
+   * A test photograph brings a permission of its own (63-test-shot.js). It is
+   * asked instead of the gate, which is shut off air and counts a closure every
+   * time anybody looks.
    */
-  function permitNow() {
-    return { proof: sceneProof, gate: gateEpoch };
+  function permitNow(test) {
+    return { proof: sceneProof, gate: gateEpoch, test: test || null };
   }
 
   function permitStands(p) {
-    return !!p && p.proof === sceneProof && p.gate === gateEpoch &&
-      identified && srcIsScene && sceneOpen();
+    if (!p || p.proof !== sceneProof || !identified || !srcIsScene) return false;
+    return p.test ? testOpen(p.test) : p.gate === gateEpoch && sceneOpen();
   }
 
   /** Draw the photo into the card, then have OBS capture the card. */
@@ -9842,7 +9898,8 @@
       return framedRun(ref, people, paid, keep, send, permit)
         // Whatever the job did, a place it did not hand to the queue is
         // given back here, once (62-discord.js: discordDrop).
-        .then(function () { if (send && !send.blob) discordDrop(send); });
+        // ...and a test photograph that got no file by now gets none.
+        .then(function () { if (send && !send.blob) discordDrop(send); testSay(permit.test, "save", "bad"); });
     }).then(function () { photoDrop(ref); }, function () { photoDrop(ref); });
   }
 
@@ -9908,7 +9965,7 @@
         themeHash() +
         "&when=" + encodeURIComponent(savedStamp()) +
         (paid ? "&bits=" + paid.bits + "&name=" + encodeURIComponent(paid.name || "") +
-          "&sku=" + encodeURIComponent(paid.sku || "") : "") +
+          "&sku=" + encodeURIComponent(paid.sku || "") + (isTestPaid(paid) ? "&test=1" : "") : "") +
         (!paid && people > 1 ? "&people=" + people : "") +
         (box ? "&crop=" + [box.x, box.y, box.w, box.h].join(",") : "");
 
@@ -9965,11 +10022,17 @@
         // between (§3). A keep that fails sends nothing: the catch below.
         var kept = Promise.resolve();
         if (keep) {
-          var out = joinPath(cfg.saveDir, keepName(people, paid));
+          var out = joinPath(cfg.saveDir, keepName(people, paid, !!permit.test));
           kept = request("SaveSourceScreenshot", {
             sourceName: cardName(card), imageFormat: "jpg", imageFilePath: out,
             imageWidth: sz.w, imageCompressionQuality: sz.q
-          }).then(function () { logShot(t("log.savedTo", { p: out })); });
+          }).then(function () {
+            logShot(t("log.savedTo", { p: out }));
+            // Off unless the broadcaster turned it on (docs/obs-signal-plan.md).
+            // A test photograph is not told: another app would count it.
+            if (!permit.test) tellObsPhoto(out, people, paid);
+            testSay(permit.test, "save", "ok");
+          });
         }
         return kept.then(function () { if (send) return discordGrab(send, sz, cardName(card)); });
       });
@@ -9998,12 +10061,12 @@
     // broadcaster allowed, and this is still a connection. A press can be in
     // flight while the broadcaster steps away, and this path is the one that
     // writes files.
-    if (!identified || !sceneOpen() || (!shot.tier && !srcIsScene)) { discordDrop(send); settlePaidShot(paid, false); return; }
+    if (!identified || !shotOpen(shot) || (!shot.tier && !srcIsScene)) { discordDrop(send); settlePaidShot(paid, false); testFailed(shot); return; }
     // A special scene that stopped being one between the fork and here: the
     // purchase is photographed in the capture scene instead (retryInNormal),
     // and the place in the Discord queue is asked for again when it is.
     if (shot.tier && shotStale(shot)) { discordDrop(send); retryInNormal(shot, people, paid, lit); return; }
-    var permit = permitNow();    // ...carried whole, for the card's own last look
+    var permit = permitNow(shot.test);    // ...carried whole, for the card's own last look
     // Started alongside the capture: only a few local requests, and read when
     // the frame lands (subjectOf). This shot's own box, so the print, the card
     // and the sheet all cut it the same way whatever is photographed next.
@@ -10026,10 +10089,10 @@
     }).then(function (r) {
       // A frame taken on a yes that has since been withdrawn is neither shown
       // nor kept. The debt is still settled — the purchase happened.
-      if (shotStale(shot)) {
+      if (shotStale(shot) || (shot.test && !shotOpen(shot))) {
         log(t("log.shotstale"), "warn");
         discordDrop(send);
-        if (!retryInNormal(shot, people, paid, lit)) settlePaidShot(paid, false);
+        if (!retryInNormal(shot, people, paid, lit)) { settlePaidShot(paid, false); testFailed(shot); }
         return;
       }
       var pic = String(r && r.imageData || "");
@@ -10065,6 +10128,8 @@
           showPhoto(pic, people, paid);
           photoForget(pic);            // the print has its box; nothing else will ask
           settlePaidShot(paid, true);
+          testShown(shot, keep);
+          testSay(shot.test, "save", "bad");
           discordDrop(send);
           log(t("log.photostore.lost"), "warn");
           return;
@@ -10073,14 +10138,16 @@
         // Whether this one may ever leave, decided here rather than at the
         // close: at the close the stream is on, and the question is what was
         // true when the shutter went off (§4.1).
-        if (!streaming) noteOffAir(ref);
+        if (!streaming && !shot.test) noteOffAir(ref);   // (a test is in no sheet)
         showPhoto(ref, people, paid);
         settlePaidShot(paid, true);  // on the wall, so the drain can see it
+        testShown(shot, keep);
         // Nothing past the settle may reach the catch below. It would settle
         // the same debt a second time — the count has a floor of zero, so that
         // is simply paid off early, silently. Caught here and said instead.
         try {
-          fileShot(ref, lit, paid);
+          if (shot.test) photoForget(ref);   // in no party's sheet
+          else fileShot(ref, lit, paid);
           // The card is the only file that outlives this frame, so it is drawn
           // for a photograph the broadcaster asked to keep — or one they send,
           // which no longer needs a folder at all (§4.4 ①).
@@ -10088,6 +10155,7 @@
           else discordDrop(send);
         } catch (e) {
           discordDrop(send);
+          testSay(shot.test, "save", "bad");
           log(t("log.reqfail", { m: e.message }), "warn");
         }
         // This function's own reader. The wall, the party and the card each
@@ -10100,8 +10168,9 @@
       // scene, next window. Nothing is settled and captureOk is not touched.
       if (retryInNormal(shot, people, paid, lit, true)) { discordDrop(send); return; }
       // A failure on a withdrawn yes says nothing about the name now.
-      if (shotStale(shot)) { log(t("log.shotstale"), "warn"); discordDrop(send); settlePaidShot(paid, false); return; }
+      if (shotStale(shot)) { log(t("log.shotstale"), "warn"); discordDrop(send); settlePaidShot(paid, false); testFailed(shot); return; }
       settlePaidShot(paid, false);
+      testFailed(shot);
       discordDrop(send);
       onCaptureFailed(e);
     });
@@ -10136,9 +10205,11 @@
    * rest" is a job of opening two hundred pictures. With one it is two clicks.
    *
    * The headcount stays for the free ones: it is what that photograph was, and
-   * it was already in the name before this. */
-  function keepName(people, paid) {
-    return "shutterparty-" + fileStamp() + "-" +
+   * it was already in the name before this.
+   *
+   * A test photograph says so first, so it sorts apart from the real ones. */
+  function keepName(people, paid, test) {
+    return "shutterparty-" + (test ? "test-" : "") + fileStamp() + "-" +
       (paid ? "paid" + paid.bits : "free" + people) + ".jpg";
   }
 
@@ -10263,6 +10334,57 @@
     });
   }
 
+  /* Telling the other apps on this OBS (docs/obs-signal-plan.md).
+   *
+   * Off unless the broadcaster turned on "share Bits and photos with OBS"
+   * (cfg.tellObs). When on, two shapes go out through BroadcastCustomEvent,
+   * and nothing else: the amount and the name the screen already shows when
+   * someone uses Bits, and where a kept photograph was written. Every app
+   * connected to this OBS receives them; nothing leaves the machine.
+   *
+   * This is the only place that sends one, and the fields are fixed here —
+   * contract-check reads this file for both. A failure never touches the
+   * photograph: it is logged once, and the shot goes on. */
+  var tellObsFailed = false;
+
+  function tellObs(eventData) {
+    if (cfg.tellObs !== "1") return;
+    request("BroadcastCustomEvent", { eventData: eventData }).catch(function (e) {
+      if (tellObsFailed) return;
+      tellObsFailed = true;
+      log(t("log.tellObsFail", { m: e.message }), "warn");
+    });
+  }
+
+  /* A whole number in range, or 0 — the receiving app refuses anything else,
+   * so a value no real EBS sends is not passed along to be refused. */
+  function tellObsCount(v, max) {
+    var n = Number(v);
+    return isFinite(n) && n > 0 && n <= max && Math.floor(n) === n ? n : 0;
+  }
+
+  function tellObsName(paid) {
+    return String((paid && paid.name) || "").slice(0, 100);
+  }
+
+  /* When the EBS says Bits were used. Both pages (wide and tall) get the same
+   * shoot and both say so; the receiver keeps one per `at`. */
+  function tellObsPurchase(at, paid) {
+    var bits = tellObsCount(paid && paid.bits, 1000000);
+    var when = tellObsCount(at, 9007199254740991);
+    if (!bits || !when) return;
+    tellObs({ source: "shutterparty", v: 1, type: "purchase", at: when, bits: bits, name: tellObsName(paid) });
+  }
+
+  /* After a photograph was written. Only the keeper writes, so only the
+   * keeper tells. */
+  function tellObsPhoto(path, people, paid) {
+    tellObs({
+      source: "shutterparty", v: 1, type: "photo", path: String(path),
+      bits: tellObsCount(paid && paid.bits, 1000000), name: tellObsName(paid),
+      people: tellObsCount(people, 1000)
+    });
+  }
   /* ================= sending to Discord =================
 
      The broadcaster may have the contact sheet and the paid prints posted to a
@@ -10464,6 +10586,16 @@
     return streaming === true && sceneOpen() && proof === sceneProof;
   }
 
+  /**
+   * The same question for one item: a test photograph the broadcaster ticked
+   * "also send" for goes out off air, and only off air, on its own permission
+   * (63-test-shot.js). It is the one exception to the rule above, and it is one
+   * photograph wide: the slot carries it, nothing else reads it.
+   */
+  function slotMayPost(slot) {
+    return slot.test ? slot.proof === sceneProof && testOpen(slot.test) : mayPost(slot.proof);
+  }
+
   function discordOnce(key, msg, cls) {
     if (discordSaid[key]) return;
     discordSaid[key] = true;
@@ -10492,6 +10624,7 @@
   function discordDrop(slot, why) {
     if (!slot || slot.done) return;
     slot.done = true;
+    testSay(slot.test, "post", "bad");             // unless it was said to have landed
     discordHeld = Math.max(0, discordHeld - 1);
     if (slot.blob) discordBytes = Math.max(0, discordBytes - slot.blob.size);
     slot.blob = null;                              // let the image go at once
@@ -10525,7 +10658,7 @@
   function discordGrab(slot, shot, source) {
     if (!slot || slot.done) return Promise.resolve();
     if (!discordStillWanted(slot)) { discordDrop(slot); return Promise.resolve(); }
-    if (!mayPost(slot.proof)) { discordDrop(slot, "offair"); return Promise.resolve(); }
+    if (!slotMayPost(slot)) { discordDrop(slot, "offair"); return Promise.resolve(); }
     return request("GetSourceScreenshot", {
       sourceName: source, imageFormat: "jpg",
       imageWidth: shot.w, imageCompressionQuality: shot.q
@@ -10534,7 +10667,7 @@
       var blob = discordBlob(d.imageData);
       d = null;
       if (!discordStillWanted(slot)) { discordDrop(slot); return; }
-      if (!mayPost(slot.proof)) { discordDrop(slot, "offair"); return; }
+      if (!slotMayPost(slot)) { discordDrop(slot, "offair"); return; }
       if (blob.size >= DISCORD_FILE_MAX) {
         log(t("log.discord.toobig", { n: slot.seq, mb: (blob.size / 1048576).toFixed(1) }), "warn");
         discordDrop(slot);
@@ -10576,11 +10709,13 @@
       if (!discordTimer) discordTimer = setTimeout(function () { discordTimer = null; discordPump(); }, wait);
       return;
     }
-    // From the front, the same kind, up to the cap. A sheet goes alone.
+    // From the front, the same kind, up to the cap. A sheet goes alone, and so
+    // does a test photograph: the stream question below is asked per post, and
+    // its answer is the other way round.
     var head = discordQueue[0];
     var n = 1;
-    if (head.kind === "paid") {
-      while (n < discordQueue.length && n < DISCORD_BATCH && discordQueue[n].kind === "paid") n++;
+    if (head.kind === "paid" && !head.test) {
+      while (n < discordQueue.length && n < DISCORD_BATCH && discordQueue[n].kind === "paid" && !discordQueue[n].test) n++;
     }
     var batch = discordQueue.splice(0, n);
     discordPosting = true;
@@ -10647,7 +10782,7 @@
     return batch.filter(function (s) {
       if (s.done) return false;
       if (!discordStillWanted(s) || !target || s.hook !== target.id) { discordDrop(s); return false; }
-      if (!mayPost(s.proof)) { discordDrop(s, "offair"); return false; }
+      if (!slotMayPost(s)) { discordDrop(s, "offair"); return false; }
       return true;
     });
   }
@@ -10659,10 +10794,14 @@
 
     // The last word, asked of OBS rather than remembered: an event that says
     // the stream stopped may still be on its way (§3, Codex 20巡目).
+    //
+    // A test photograph is asked the opposite, and as strictly: OBS has to SAY
+    // it is off air. No answer sends nothing, either way.
+    var test = !!live[0].test;
     return request("GetStreamStatus").then(function (d) {
-      return !!(d && d.outputActive);
-    }, function () { return false; }).then(function (onAir) {
-      if (!onAir) {
+      return !!d && d.outputActive === !test;
+    }, function () { return false; }).then(function (asItShould) {
+      if (!asItShould) {
         live.forEach(function (s) { discordDrop(s, "offair"); });
         return;
       }
@@ -10680,7 +10819,7 @@
         username: "SHUTTERPARTY",
         allowed_mentions: { parse: [] },
         attachments: live.map(function (s, i) {
-          return { id: i, filename: "shutterparty-" + s.kind + "-" + s.seq + ".jpg" };
+          return { id: i, filename: "shutterparty-" + (s.test ? "test" : s.kind) + "-" + s.seq + ".jpg" };
         })
       };
       // A sheet carries one line; a paid print carries none. The buyer's name
@@ -10725,6 +10864,7 @@
               // Not logShot(): its five-second hush would swallow the one
               // line that says a post landed, and posts are few (batched).
               log(t("log.discord.sent", { n: live.length }), "ok");
+              testSay(live[0].test, "post", "ok");
               return;
             }
             if (said === "unsure") {
@@ -10788,6 +10928,206 @@
       forgetSecret("discordWebhook");
     }
     discordPrune();
+  }
+
+  /* ================= one photograph asked for by the setup page =================
+
+     The setup page's own test button photographs from the setup page and never
+     touches this one, so a broadcaster had no way to see a print land, a file
+     appear or a post arrive without going live (docs/overlay-test-plan.md).
+
+     HOW IT ARRIVES. As one more piece of this page's own URL, &test={id, bits,
+     discord, at}, written by the setup page over obs-websocket. Nothing else is a
+     way in: not the EBS, not postMessage. Whoever can write that URL already
+     holds OBS. Read at load AND on hashchange: OBS 32.2.2 makes the page again
+     for a change of fragment alone (measured 2026-09-21, no-scratch-plan §5.2),
+     and an OBS that does not gets the event.
+
+     ONCE. The URL keeps the ask until the next write, and OBS loads the page
+     from it again after a restart. So an ask is taken only while it is new
+     (TEST_FRESH_MS), and the keeper writes down the id before it photographs:
+     a source refreshed inside those seconds neither saves nor posts it twice.
+
+     THE PERMISSION IS THIS PHOTOGRAPH'S OWN. It rides on the attempt
+     (shot.test) and is asked in place of sceneOpen(), which goes on answering
+     "closed": opening the test window instead would tell the EBS the shutter is
+     open, and every viewer's button with it. Everything else the gate asks —
+     which scene is on air, that it is not one being photographed — is asked
+     here by the same gateVerdict(). And it is off air only: on air, the button
+     is there to be pressed.
+
+     Nothing goes to the EBS, no Bits are counted, no other app is told
+     (60k-telling-obs.js), and what is printed says so: "10 Bits (test)". */
+
+  var TEST_FRESH_MS = 30000;     // how old an ask may be when this page reads it
+  var TEST_HOLD_MS = 30000;      // how long one ask may photograph, save and post
+  var TEST_READY_MS = 12000;     // ...of which, waiting for OBS to be known
+  var TEST_ROLE_MS = 1500;       // ...and for the keeper's lock (58-one-keeper.js)
+  var TEST_SPENT_KEY = "sp-test-spent";
+  var TEST_NAME = "AAA";         // the sample's stand-in
+  /* What marks a payment as this page's own. An object and not a flag: a
+   * message from the EBS is parsed JSON, which can say test: true and can
+   * never be this. */
+  var TEST_MARK = {};
+  var testSpent = {};
+  var testJob = null;            // the one being photographed, until it has ended
+
+  /** The ask in this page's URL, or null. Anything not of the exact shape is none. */
+  function testAsked() {
+    var parts = hashParts();
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i].slice(0, 5) !== "test=") continue;
+      var a;
+      try { a = JSON.parse(decodeURIComponent(parts[i].slice(5))); } catch (e) { return null; }
+      if (!a || typeof a.id !== "string" || !/^[0-9a-z]{8,40}$/.test(a.id)) return null;
+      // Free, or an amount on sale. No other number is ever printed.
+      if (a.bits !== 0 && BITS_STEPS.indexOf(a.bits) === -1) return null;
+      if (typeof a.at !== "number" || !isFinite(a.at)) return null;
+      return { id: a.id, bits: a.bits, discord: a.discord === true, at: a.at };
+    }
+    return null;
+  }
+
+  function isTestPaid(paid) { return !!paid && paid.test === TEST_MARK; }
+
+  /** The id the keeper last took, across a reload of the page. */
+  function testTaken() {
+    try { return localStorage.getItem(TEST_SPENT_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  /** Take one ask, once the settings that came with it are in. */
+  function testTake(ask) {
+    if (!ask || DEMO || BAR_ONLY || testSpent[ask.id]) return;
+    if (Math.abs(Date.now() - ask.at) > TEST_FRESH_MS) return;
+    testSpent[ask.id] = true;
+    var job = {
+      id: ask.id, post: ask.discord && ask.bits > 0, from: Date.now(), until: Date.now() + TEST_HOLD_MS,
+      paid: ask.bits ? { bits: ask.bits, name: TEST_NAME, sku: "", test: TEST_MARK } : null,
+      slot: null, said: { v: 1, id: ask.id, shot: "wait", save: "", post: "" }
+    };
+    if (testJob) { testRefuse(job, "busy"); return; }
+    testJob = job;
+    testStart(job, false);
+  }
+
+  // The one this page was loaded with. secretsSettled never rejects.
+  var testAtLoad = testAsked();
+  if (testAtLoad) secretsSettled.then(function () { testTake(testAtLoad); });
+
+  /* ---- may it be taken ---- */
+
+  function testVerdict() {
+    return gateVerdict({
+      streaming: false, testing: true, streamKnown: streamKnown, probeTries: 0,
+      gateSet: String(cfg.gateSet || "") === "1", scenes: allowedScenes(),
+      programScene: programScene, photographed: photographedScenes()
+    });
+  }
+
+  /** Whether this photograph's own permission still stands. */
+  function testOpen(job) {
+    return Date.now() < job.until && identified && streamKnown && !streaming && testVerdict().open;
+  }
+
+  /** Whether an attempt may go on: its own permission, or the gate. */
+  function shotOpen(shot) { return shot.test ? testOpen(shot.test) : sceneOpen(); }
+
+  /** Something else is being photographed, counted down to, or celebrated. */
+  function testBusy() {
+    return !!(shooting || shotCount || heldShots.length || shotWindow.people || party || pendingSheet ||
+      elLastHit.classList.contains("on") || elBanner.classList.contains("on") || elSheet.classList.contains("on"));
+  }
+
+  /** Why it cannot be taken: a word for the setup page, "" for go, "wait" for not known yet. */
+  function testWhy(job) {
+    if (streaming) return "live";
+    if (!identified || !streamKnown) return "wait";
+    // Which page saves and posts is settled a moment after a load.
+    if (!isKeeper && Date.now() - job.from < TEST_ROLE_MS) return "wait";
+    if (testBusy()) return "busy";
+    var why = testVerdict().why;
+    if (why === "unknown") return "wait";
+    if (why === "oncapture") return "oncap";
+    if (why) return "off";
+    if (!srcIsScene) return "wait";
+    // The settings just arrived, so the special scenes are being proved again
+    // (reproveTierTargets). One that turned out not to be there is "said".
+    var tier = job.paid ? tierForBits(job.paid.bits) : "";
+    if (tier && !tiers[tier].ok && !tiers[tier].said) return "wait";
+    return "";
+  }
+
+  function testStart(job, normal) {
+    var why = testWhy(job);
+    if (isKeeper && identified && !job.heard) {
+      if (testTaken() === job.id) { testJob = null; return; }
+      try { localStorage.setItem(TEST_SPENT_KEY, job.id); } catch (e) { /* the age still bounds it */ }
+      job.heard = true;
+      testTell(job);             // heard: the setup page tells this from silence
+    }
+    if (why === "wait" && Date.now() - job.from < TEST_READY_MS) {
+      setTimeout(function () { testStart(job, normal); }, 200);
+      return;
+    }
+    if (why === "wait") why = srcIsScene && testOpen(job) ? "" : "fail";
+    if (why) { testRefuse(job, why); return; }
+    testShoot(job, normal);
+  }
+
+  function testShoot(job, normal) {
+    var shot = normal ? normalShot() : sceneForShot(job.paid);
+    shot.test = job;
+    if (!isKeeper) { captureToScreen(shot, 1, job.paid, false); return; }
+    job.slot = job.post ? discordReserve("paid") : null;
+    if (job.slot) job.slot.test = job;
+    captureForKeeper(shot, 1, job.paid, false, job.slot);
+  }
+
+  /** The special scene did not give it: once more, in the capture scene (retryInNormal). */
+  function testAgain(job) {
+    setTimeout(function () { testStart(job, true); }, DEDUPE_MS);
+  }
+
+  /* ---- what became of it ---- */
+
+  function testRefuse(job, why) {
+    job.said.shot = why;
+    testTell(job);
+    if (testJob === job) testJob = null;
+  }
+
+  /** The photograph did not come out. Harmless for an attempt that is not a test. */
+  function testFailed(shot) { if (shot.test) testRefuse(shot.test, "fail"); }
+
+  /** It is on the wall. What is still to come is the file and the post. */
+  function testShown(shot, keep) {
+    var job = shot.test;
+    if (!job) return;
+    job.said.shot = "ok";
+    job.said.save = keep ? "wait" : "off";
+    job.said.post = !job.post ? "off" : job.slot && !job.slot.done ? "wait" : "bad";
+    testTell(job);
+    testEnded(job);
+  }
+
+  /** One of the two that follow it, answered once: the first answer stands. */
+  function testSay(job, what, how) {
+    if (!job || job.said[what] !== "wait") return;
+    job.said[what] = how;
+    testTell(job);
+    testEnded(job);
+  }
+
+  function testEnded(job) {
+    if (testJob === job && job.said.save !== "wait" && job.said.post !== "wait") testJob = null;
+  }
+
+  /* Only the keeper answers: with two overlays both take the photograph, and
+   * the file and the post are the keeper's. */
+  function testTell(job) {
+    if (!isKeeper) return;
+    var s = job.said;
+    testOut({ v: 1, id: s.id, shot: s.shot, save: s.save, post: s.post });
   }
 
   /* ================= the 3-2-1 before a bought photograph =================
@@ -11475,7 +11815,8 @@
       var golds = Math.ceil((paid.bits >= 250 ? 22 : paid.bits >= 100 ? 13 : 7) * L.sparks.mul);
       for (var g = 0; g < golds; g++) spark(100 + Math.random() * 420, 0, tone);
       chime(paid.bits);
-      bitsPop(paid.bits, paid.name, tone);
+      // Not for a test: "+10 Bits" on screen says somebody used them.
+      if (!isTestPaid(paid)) bitsPop(paid.bits, paid.name, tone);
       if (paid.bits >= 250) goldPulse(tone);
     }
 
@@ -11843,7 +12184,7 @@
     if (paid) {
       var pb = document.createElement("div");
       pb.className = "badge bits";
-      pb.textContent = paid.bits + " Bits";
+      pb.textContent = paid.bits + " Bits" + (isTestPaid(paid) ? " (test)" : "");
       card.appendChild(pb);
     } else if (people > 1) {
       var b = document.createElement("div");
@@ -13995,16 +14336,26 @@
    * with the token it had either way; whether that still opens anything is
    * the ticket's question, not this one's.
    */
+  var EBS_RENEW_WAIT_MS = 5000;
   function ebsRenewedToken(ebs, ch, token) {
     if (!ebsTokenWantsRenewal(token)) return Promise.resolve("");
     var base = String(ebs || "").trim().replace(/\/+$/, "");
     if (!base || !ch) return Promise.resolve("");
     var http = base.indexOf("http://") === 0 ? base : "https://" + base.replace(/^https?:\/\//, "");
-    var asked;
-    try { asked = fetch(http + "/overlay/renew?ch=" + encodeURIComponent(ch), { method: "POST", body: String(token) }); }
-    catch (e) { return Promise.resolve(""); }
-    return asked.then(function (res) {
-      if (!res.ok) return "";
+    var asked, stop = null, timer = null;
+    try { stop = new AbortController(); } catch (e) { stop = null; }
+    try {
+      asked = fetch(http + "/overlay/renew?ch=" + encodeURIComponent(ch),
+        stop ? { method: "POST", body: String(token), signal: stop.signal } : { method: "POST", body: String(token) });
+    } catch (e) { return Promise.resolve(""); }
+    /* An answer that never comes is the network saying nothing: the caller
+     * goes on with the token it had, as it does for a refusal. The limit is
+     * on the whole answer, body included — a reply that sends its headers and
+     * then stalls would otherwise hold the connection as surely as silence.
+     * Given up on, it is also called off, so a renewal that never answers
+     * does not stay open behind every reconnect. */
+    var read = asked.then(function (res) {
+      if (!res || !res.ok) return "";
       return res.json().then(function (b) {
         var fresh = b && typeof b.token === "string" ? b.token : "";
         if (!b || b.ch !== ch || !/^v[0-9]{1,3}\.[0-9a-z]{1,12}\.[A-Za-z0-9_-]{20,100}$/.test(fresh)) return "";
@@ -14012,6 +14363,13 @@
         return ebsTokenIssuedMs(fresh) > ebsTokenIssuedMs(token) ? fresh : "";
       }, function () { return ""; });
     }, function () { return ""; });
+    var quiet = new Promise(function (ok) {
+      timer = setTimeout(function () { if (stop) stop.abort(); ok(""); }, EBS_RENEW_WAIT_MS);
+    });
+    return Promise.race([read, quiet]).then(function (fresh) {
+      clearTimeout(timer);
+      return fresh;
+    });
   }
 
   /* ================= EBS link =================
@@ -14319,6 +14677,9 @@
         //
         // The bar source has no camera, so it only ever takes the number.
         if (!BAR_ONLY) {
+          // Before the shot, and whatever becomes of it: the Bits were used
+          // either way (docs/obs-signal-plan.md). Off unless turned on.
+          if (m.paid && m.paid.bits > 0) tellObsPurchase(m.at, m.paid);
           requestShot(people, {
             paid: m.paid && m.paid.bits > 0 ? m.paid : null,
             ignition: m.ignition || null
@@ -14379,7 +14740,13 @@
    */
   function ebsWhyClosed() {
     var mine = ebsAttempt;
-    ebsSocketAddress(cfg.ebs, cfg.ch, ebsTokenNow()).then(function (a) {
+    // Renewed first, as a start is (ebsConnect): a socket that stayed up past
+    // the token's ninety days drops with a token that is merely old, and
+    // asking with that one would call it cut and wait five minutes.
+    ebsTokenToUse().then(function (token) {
+      if (mine !== ebsAttempt || ebsManualClose) return null;
+      return ebsSocketAddress(cfg.ebs, cfg.ch, token);
+    }).then(function (a) {
       if (mine !== ebsAttempt || ebsManualClose) return;
       if (a && a.cut) { ebsCut(); return; }
       if (a && a.legacy) { ebsLegacyProbe(mine); return; }
